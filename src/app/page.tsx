@@ -144,11 +144,13 @@ export default function BakiBoiApp() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              aria-label={tamperSimulatedTxId ? "Tamper alert — Verify chain" : "Verify chain"}
+              title={tamperSimulatedTxId ? "Tamper alert — Verify chain" : "Verify chain"}
               onClick={() => {
                 setView("retailer");
                 setRetailerTab("khata");
               }}
-              className={`min-h-[44px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                 tamperSimulatedTxId
                   ? "bg-error text-on-primary"
                   : "bg-success-container text-primary border border-primary/30"
@@ -171,7 +173,8 @@ export default function BakiBoiApp() {
 
             <button
               type="button"
-              aria-label="Account and Login"
+              aria-label="Account"
+              title="Account"
               onClick={() => setAuthOpen(true)}
               className="min-h-[44px] min-w-[44px] rounded-lg border border-outline bg-surface-lowest hover:bg-surface-low flex items-center justify-center cursor-pointer"
             >
