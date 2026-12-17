@@ -15,20 +15,29 @@ import {
   Check,
   X,
   RotateCcw,
+  LogIn,
+  LogOut,
   } from "lucide-react";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { SMEChain3DCanvas } from "@/components/SMEChain3DCanvas";
 import { LanguageToggle, useLang } from "@/lib/i18n";
+import type { DemoSession } from "@/lib/session";
 
 interface LandingViewProps {
   onOpenRetailer: () => void;
   onOpenConsumer: () => void;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  session: DemoSession | null;
   verifiedBlockCount: number;
 }
 
 export function LandingView({
   onOpenRetailer,
   onOpenConsumer,
+  onSignIn,
+  onSignOut,
+  session,
   verifiedBlockCount,
 }: LandingViewProps) {
   const { lang, t } = useLang();
@@ -97,28 +106,45 @@ export function LandingView({
             <div className="hidden sm:block">
               <LanguageToggle variant="dark" />
             </div>
-            <button
-              type="button"
-              onClick={onOpenConsumer}
-              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg border border-vault-border bg-vault-mid hover:bg-khata-deep text-vault-ink text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tactile-press"
-            >
-              <User className="w-4 h-4 text-gold-soft shrink-0" />
-              <span className="hidden sm:inline bn-text">
-                {t("ক্রেতা ডেমো", "Consumer Demo")}
-              </span>
-              <span className="sm:hidden bn-text">{t("ক্রেতা", "Buyer")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenRetailer}
-              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer tactile-press shadow-xs"
-            >
-              <Store className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline bn-text">
-                {t("দোকানদার ডেমো", "Retailer Demo")}
-              </span>
-              <span className="sm:hidden bn-text">{t("দোকান", "Shop")}</span>
-            </button>
+            {session ? (
+              <>
+                <button
+                  type="button"
+                  onClick={session.role === "retailer" ? onOpenRetailer : onOpenConsumer}
+                  className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer tactile-press shadow-xs max-w-[46vw] sm:max-w-none"
+                >
+                  {session.role === "retailer" ? (
+                    <Store className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <User className="w-4 h-4 shrink-0" />
+                  )}
+                  <span className="bn-text truncate">
+                    {session.role === "retailer"
+                      ? t("আমার খাতা", "My Khata")
+                      : t("আমার বাকি", "My Dues")}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label={t("লগআউট", "Sign out")}
+                  title={t("লগআউট", "Sign out")}
+                  className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-vault-border bg-vault-mid hover:bg-khata-deep text-vault-ink text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer tactile-press"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline bn-text">{t("লগআউট", "Sign out")}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="min-h-[44px] px-3 sm:px-4 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer tactile-press shadow-xs"
+              >
+                <LogIn className="w-4 h-4 shrink-0" />
+                <span className="bn-text">{t("লগইন", "Sign in")}</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -252,7 +278,7 @@ export function LandingView({
                         opacity: tilt.active ? 1 : 0,
                         background: heroTampered
                           ? `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(220, 38, 38, 0.14), transparent 70%)`
-                          : `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(6, 95, 70, 0.11), transparent 70%)`,
+                          : `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(11, 95, 115, 0.11), transparent 70%)`,
                       }}
                     />
 
@@ -263,12 +289,12 @@ export function LandingView({
                           SMECHAIN RECEIPT // BLOCK #0{Math.min(displayBlockCount, 9)}
                         </p>
                         <p className="bn-text font-bold text-base text-on-surface mt-0.5">
-                          {t("রহিম স্টোর, কুমিল্লা", "Rahim Store, Cumilla")}
+                          {t("নমুনা রসিদ • আপনার দোকান", "Sample receipt • Your shop")}
                         </p>
                         <p className="bn-text text-[13px] text-on-surface-variant">
                           {t(
-                            `ক্রেতা: করিম মিয়া • Verified Chain (${displayBlockCount} Blocks)`,
-                            `Buyer: Karim Mia • Verified Chain (${displayBlockCount} Blocks)`
+                            `ক্রেতা: উদাহরণ • Verified Chain (${displayBlockCount} Blocks)`,
+                            `Buyer: example • Verified Chain (${displayBlockCount} Blocks)`
                           )}
                         </p>
                       </div>

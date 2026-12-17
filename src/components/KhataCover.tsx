@@ -56,7 +56,7 @@ function CoinArc() {
  * Full-screen red khata cover shown when the app first opens.
  * "খাতা খুলুন" swings the cover open like a book page, then reveals the app.
  */
-export function KhataCover({ shopName = "রহিম স্টোর, কুমিল্লা", onOpened }: KhataCoverProps) {
+export function KhataCover({ shopName, onOpened }: KhataCoverProps) {
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
@@ -94,9 +94,15 @@ export function KhataCover({ shopName = "রহিম স্টোর, কুম
                 </p>
                 <div className="khata-field">
                   <span className="bn-text text-khata font-semibold">দোকান</span>
-                  <span className="bn-text text-on-surface text-lg font-semibold truncate">
-                    {shopName}
-                  </span>
+                  {shopName ? (
+                    <span className="bn-text text-on-surface text-lg font-semibold truncate">
+                      {shopName}
+                    </span>
+                  ) : (
+                    <span className="bn-text text-on-surface-variant text-sm">
+                      লগইনের পর আসবে
+                    </span>
+                  )}
                 </div>
                 <div className="khata-field">
                   <span className="bn-text text-khata font-semibold">সাল</span>

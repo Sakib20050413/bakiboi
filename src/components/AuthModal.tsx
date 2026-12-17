@@ -20,16 +20,21 @@ import {
 import type { LedgerApiPayload } from "@/lib/client-utils";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { useLang } from "@/lib/i18n";
+import {
+  DEMO_PIN,
+  demoAccount,
+  formatBdPhone,
+  normalizeBdPhone,
+  type DemoSession,
+  type SessionRole,
+} from "@/lib/session";
 
-export interface DemoSession {
-  role: "retailer" | "consumer";
-  name: string;
-  shopName?: string;
-  phone: string;
-}
+export type { DemoSession };
 
 interface AuthModalProps {
   open: boolean;
+  /** Which tab (দোকানদার / কাস্টমার) the sign-in form opens on */
+  initialRole?: SessionRole;
   session: DemoSession | null;
   verifiedBlockCount: number;
   ledgerData: LedgerApiPayload | null;
@@ -40,6 +45,7 @@ interface AuthModalProps {
 
 export function AuthModal({
   open,
+  initialRole = "retailer",
   session,
   verifiedBlockCount,
   ledgerData,
@@ -48,8 +54,8 @@ export function AuthModal({
   onLogout,
 }: AuthModalProps) {
   const { t } = useLang();
-  const [role, setRole] = useState<"retailer" | "consumer">("retailer");
-  const [phone, setPhone] = useState("+88 01711-000101");
+  const [role, setRole] = useState<SessionRole>(initialRole);
+  const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -60,6 +66,13 @@ export function AuthModal({
     null
   );
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Each time the sign-in form opens: start on the requested role, clear old errors
+  useEffect(() => {
+    if (!open) return;
+    setRole(initialRole);
+    setError(null);
+  }, [open, initialRole]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,25 +88,23 @@ export function AuthModal({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (pin.trim() !== "1234") {
-      setError("ভুল ডেমো PIN! হ্যাকাথন ডেমো PIN হলো: 1234");
+    const local = normalizeBdPhone(phone);
+    if (!local) {
+      setError(
+        t(
+          "সঠিক মোবাইল নম্বর দিন (যেমন 01711000101)",
+          "Enter a valid Bangladesh mobile number (e.g. 01711000101)"
+        )
+      );
       return;
     }
-    if (role === "retailer") {
-      onLogin({
-        role: "retailer",
-        name: "রহিম মিয়া",
-        shopName: "রহিম স্টোর, কুমিল্লা",
-        phone: phone || "+88 017XX-XXX101",
-      });
-    } else {
-      onLogin({
-        role: "consumer",
-        name: "করিম মিয়া",
-        phone: phone || "+88 018XX-XXX201",
-      });
+    if (pin.trim() !== DEMO_PIN) {
+      setError(t("ভুল PIN। ডেমো PIN: 1234", "Wrong PIN. Demo PIN: 1234"));
+      return;
     }
+    onLogin(demoAccount(role, formatBdPhone(local)));
     setPin("");
+    setPhone("");
     onClose();
   }
 
@@ -285,10 +296,10 @@ export function AuthModal({
             <button
               type="button"
               onClick={() => {
-                setVaultPassphrase("");
+                setVaultPassphrase("1234");
                 setVaultMsg(null);
-                onLogout();
                 onClose();
+                onLogout();
               }}
               className="min-h-[48px] w-full rounded-lg border-2 border-error text-on-error-container hover:bg-error-container font-bold bn-text text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -334,7 +345,10 @@ export function AuthModal({
               </label>
               <input
                 id="auth-phone-input"
-                type="text"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="01XXXXXXXXX"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 className="min-h-[44px] w-full px-3 rounded-lg border border-outline bg-surface-lowest text-sm text-on-surface"
@@ -380,18 +394,13 @@ export function AuthModal({
 
             <div className="pt-2 border-t border-outline-variant space-y-2">
               <p className="text-xs font-semibold text-on-surface-variant text-center">
-                1-Click Hackathon Demo Login:
+                {t("১-ক্লিক ডেমো অ্যাকাউন্ট (জাজদের জন্য)", "1-click demo accounts (for judges)")}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    onLogin({
-                      role: "retailer",
-                      name: "রহিম মিয়া",
-                      shopName: "রহিম স্টোর, কুমিল্লা",
-                      phone: "+88 017XX-XXX101",
-                    });
+                    onLogin(demoAccount("retailer"));
                     onClose();
                   }}
                   className="min-h-[44px] px-3 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold bn-text cursor-pointer"
@@ -401,11 +410,7 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={() => {
-                    onLogin({
-                      role: "consumer",
-                      name: "করিম মিয়া",
-                      phone: "+88 018XX-XXX201",
-                    });
+                    onLogin(demoAccount("consumer"));
                     onClose();
                   }}
                   className="min-h-[44px] px-3 rounded-lg bg-surface-low border border-outline text-on-surface text-xs font-bold bn-text cursor-pointer"
