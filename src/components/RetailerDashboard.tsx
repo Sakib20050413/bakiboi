@@ -749,7 +749,7 @@ export function RetailerDashboard({
                   type="button"
                   disabled={!voiceTranscript.trim() || Boolean(aiLoading)}
                   onClick={() => submitVoiceToApi({ transcriptText: voiceTranscript })}
-                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-50 text-on-primary text-xs font-bold bn-text cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed text-[13px] font-bold bn-text cursor-pointer"
                 >
                   AI দিয়ে বিল বানান
                 </button>
@@ -950,7 +950,7 @@ export function RetailerDashboard({
                 type="button"
                 disabled={draftItems.length === 0 || Boolean(draftMathError) || savingBill}
                 onClick={handleSaveAndSendBill}
-                className="min-h-[48px] w-full rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-50 text-on-primary font-bold bn-text text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                className="min-h-[48px] w-full rounded-lg bg-primary hover:bg-primary-hover text-on-primary disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed font-bold bn-text text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>
