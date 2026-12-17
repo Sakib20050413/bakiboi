@@ -19,7 +19,6 @@ import {
   LogOut,
   } from "lucide-react";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
-import { SMEChain3DCanvas } from "@/components/SMEChain3DCanvas";
 import { LanguageToggle, useLang } from "@/lib/i18n";
 import type { DemoSession } from "@/lib/session";
 
@@ -28,6 +27,7 @@ interface LandingViewProps {
   onOpenConsumer: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
+  onShowCover: () => void;
   session: DemoSession | null;
   verifiedBlockCount: number;
 }
@@ -37,6 +37,7 @@ export function LandingView({
   onOpenConsumer,
   onSignIn,
   onSignOut,
+  onShowCover,
   session,
   verifiedBlockCount,
 }: LandingViewProps) {
@@ -75,7 +76,13 @@ export function LandingView({
       {/* Sleek Frosted Deep-Vault Navbar (Seamlessly Anchors the 3D Hero Stage, 375px Safe) */}
       <header className="sticky top-0 z-30 bg-vault-deep/95 backdrop-blur-md border-b border-vault-border text-vault-ink">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onShowCover}
+            aria-label={t("খাতার মলাট দেখুন", "Show the khata cover")}
+            title={t("খাতার মলাট দেখুন", "Show the khata cover")}
+            className="flex items-center gap-2 min-w-0 min-h-[44px] text-left cursor-pointer tactile-press"
+          >
             <BakiBoiMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 shadow-sm rounded-xl ring-1 ring-vault-muted/25" />
             <div className="min-w-0">
               <p className="khata-wordmark text-2xl sm:text-[28px] leading-none text-vault-ink whitespace-nowrap">
@@ -85,7 +92,7 @@ export function LandingView({
                 BakiBoi • {t("দোকানের সব বাকি এক খাতায়", "Every shop's baki in one khata")}
               </p>
             </div>
-          </div>
+          </button>
 
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-vault-muted">
             <a href="#features" className="hover:text-vault-ink transition-colors bn-text">
@@ -238,17 +245,11 @@ export function LandingView({
               </div>
             </div>
 
-            {/* Right Showstopper: Real-Time Interactive 3D Chain Canvas + Tactile Floating Receipt */}
+            {/* Right: tactile floating sample receipt (tamper preview) */}
             <div className="lg:col-span-6 space-y-4">
               <div className="max-w-lg mx-auto space-y-3.5">
-                {/* 1. Live Interactive 3D Rotating Ledger Blocks (Responds to Mouse + Tamper Toggle!) */}
-                <SMEChain3DCanvas
-                  tampered={heroTampered}
-                  blockCount={displayBlockCount}
-                  className="shadow-2xl"
-                />
 
-                {/* 2. Tactile Paper Receipt Card Coupled Live to the 3D Engine */}
+                {/* Tactile paper receipt card */}
                 <div
                   className="perspective-stage"
                   onPointerMove={handlePointerMove}

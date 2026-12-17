@@ -47,19 +47,17 @@ export default function BakiBoiApp() {
   const [authRole, setAuthRole] = useState<SessionRole>("retailer");
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Red khata cover intro: shown once per browser session
+  // Red khata cover intro (src/components/KhataCover.tsx): shown on every page load,
+  // and again whenever the বাকিবই logo on the landing header is clicked.
   const [coverShut, setCoverShut] = useState(false);
 
   useEffect(() => {
     setSession(loadSession());
     setSessionReady(true);
-    if (sessionStorage.getItem("bakiboi-cover-opened") !== "1") setCoverShut(true);
+    setCoverShut(true);
   }, []);
 
-  const openCover = useCallback(() => {
-    sessionStorage.setItem("bakiboi-cover-opened", "1");
-    setCoverShut(false);
-  }, []);
+  const openCover = useCallback(() => setCoverShut(false), []);
 
   const applySession = useCallback((s: DemoSession | null) => {
     setSession(s);
@@ -169,6 +167,7 @@ export default function BakiBoiApp() {
             setAuthOpen(true);
           }}
           onSignOut={signOut}
+          onShowCover={() => setCoverShut(true)}
         />
         {coverShut && <KhataCover shopName={session?.shopName} onOpened={openCover} />}
         {authModal}
