@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Semantic Color Tokens — Warm Paper Ledger meets Emerald Trust (WCAG 2.2 AA) */
+  --color-surface: #FAF8F5;
+  --color-surface-lowest: #FFFFFF;
+  --color-surface-low: #F4F1EA;
+  --color-surface-container: #ECE8DF;
+  --color-surface-high: #E4DFD4;
+
+  --color-primary: #065F46;
+  --color-primary-hover: #054E3A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #D9F8E8;
+  --color-on-primary-container: #065F46;
+
+  --color-on-surface: #0F172A;
+  --color-on-surface-variant: #475569;
+
+  /* Mandatory >=3:1 border for interactive inputs & controls */
+  --color-outline: #64748B;
+  /* Purely decorative 1px card hairlines */
+  --color-outline-variant: #E5E7EB;
+
+  --color-error: #DC2626;
+  --color-error-container: #FEF2F2;
+  --color-on-error-container: #991B1B;
+
+  --color-warning: #D97706;
+  --color-warning-container: #FFFBEB;
+  /* Mandatory >=5.2:1 amber text contrast */
+  --color-on-warning-container: #92400E;
+
+  --color-success-container: #ECFDF5;
+
+  /* Typography */
+  --font-sans: var(--font-plus-jakarta), var(--font-noto-bengali), system-ui, sans-serif;
+  --font-bn: var(--font-noto-bengali), var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+}
+
+/* Bengali typography guardrail: >=13px, line-height >=1.55 so matra & kar never clip */
+.bn-text {
+  font-family: var(--font-noto-bengali), var(--font-plus-jakarta), sans-serif;
+  line-height: 1.58;
+}
+
+/* Tabular numerals on every Taka figure & count */
+.taka {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus-visible ring across all interactive controls */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #065F46;
+  outline-offset: 2px;
+}
+
+/* Tactile 3D paper receipt edge — ONLY for Landing Hero showcase */
+.receipt-3d {
+  box-shadow:
+    0 20px 40px -15px rgba(15, 23, 42, 0.14),
+    0 4px 12px -2px rgba(6, 95, 70, 0.08),
+    0 1px 0 0 #E5E7EB;
+  position: relative;
+}
+
+.receipt-3d::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background-image: radial-gradient(circle at 8px 8px, transparent 6px, #FFFFFF 6.5px);
+  background-size: 16px 8px;
+  background-repeat: repeat-x;
+}
+
+/* Mobile bottom nav safe area */
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Clean A4 CMSME Print Styles */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    break-inside: avoid;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+}

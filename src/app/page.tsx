@@ -1,0 +1,212 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import {
+  ShieldCheck,
+  ShieldAlert,
+  Store,
+  User,
+  Home,
+  UserCircle2,
+  RefreshCw,
+} from "lucide-react";
+import { LandingView } from "@/components/LandingView";
+import {
+  RetailerDashboard,
+  type RetailerTab,
+} from "@/components/RetailerDashboard";
+import { ConsumerPortal } from "@/components/ConsumerPortal";
+import { AuthModal, type DemoSession } from "@/components/AuthModal";
+import type { LedgerApiPayload } from "@/lib/client-utils";
+
+type ViewMode = "landing" | "retailer" | "consumer";
+
+export default function BakiBoiApp() {
+  const [view, setView] = useState<ViewMode>("landing");
+  const [retailerTab, setRetailerTab] = useState<RetailerTab>("quick_bill");
+  const [ledgerData, setLedgerData] = useState<LedgerApiPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [tamperSimulatedTxId, setTamperSimulatedTxId] = useState<string | null>(
+    null
+  );
+  const [authOpen, setAuthOpen] = useState(false);
+  const [session, setSession] = useState<DemoSession | null>({
+    role: "retailer",
+    name: "রহিম মিয়া",
+    shopName: "রহিম স্টোর, কুমিল্লা",
+    phone: "+88 017XX-XXX101",
+  });
+
+  const fetchLedger = useCallback(async () => {
+    try {
+      const res = await fetch("/api/ledger", { cache: "no-store" });
+      const json = (await res.json()) as LedgerApiPayload;
+      if (json.ok) {
+        setLedgerData(json);
+        setSyncError(null);
+      } else {
+        setSyncError("ডাটাবেস সিঙ্ক ব্যর্থ হয়েছে");
+      }
+    } catch {
+      setSyncError("নেটওয়ার্ক সিঙ্ক বিচ্ছিন্ন — আবার চেষ্টা হচ্ছে...");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLedger();
+    // Resilient 1.5s polling primary sync (immune to auditorium Wi-Fi WebSocket drops!)
+    const timer = setInterval(fetchLedger, 1500);
+    return () => clearInterval(timer);
+  }, [fetchLedger]);
+
+  const verifiedBlockCount = ledgerData?.chainSummary.totalVerifiedBlocks ?? 0;
+
+  if (view === "landing") {
+    return (
+      <LandingView
+        verifiedBlockCount={verifiedBlockCount}
+        onOpenRetailer={() => setView("retailer")}
+        onOpenConsumer={() => setView("consumer")}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-surface text-on-surface">
+      {/* Unified App Header with Explicit DEMO SWITCH */}
+      <header className="sticky top-0 z-30 bg-surface-lowest/95 backdrop-blur border-b border-outline-variant no-print">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setView("landing")}
+              aria-label="Back to landing"
+              className="min-h-[44px] min-w-[44px] rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Home className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <p className="bn-text font-extrabold text-sm sm:text-base text-on-surface truncate">
+                {view === "retailer" ? "রহিম স্টোর, কুমিল্লা" : "করিম মিয়া • কাস্টমার"}
+              </p>
+              <p className="text-[11px] text-on-surface-variant flex items-center gap-1">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    syncError ? "bg-error" : "bg-primary"
+                  }`}
+                />
+                <span>{syncError ? "Reconnecting..." : "Live Synced (1.5s)"}</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Explicit DEMO SWITCH Pill */}
+          <div className="flex items-center gap-1.5 bg-surface-container p-1 rounded-full">
+            <span className="hidden md:inline pl-2 text-[10px] font-extrabold tracking-wider text-on-surface-variant uppercase">
+              DEMO SWITCH:
+            </span>
+            <button
+              type="button"
+              onClick={() => setView("retailer")}
+              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                view === "retailer"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant"
+              }`}
+            >
+              <Store className="w-3.5 h-3.5" />
+              <span>Retailer</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("consumer")}
+              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                view === "consumer"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant"
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Consumer</span>
+            </button>
+          </div>
+
+          {/* Right Controls: Verify Chain + Account */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setView("retailer");
+                setRetailerTab("khata");
+              }}
+              className={`min-h-[44px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                tamperSimulatedTxId
+                  ? "bg-error text-on-primary"
+                  : "bg-success-container text-primary border border-primary/30"
+              }`}
+            >
+              {tamperSimulatedTxId ? (
+                <>
+                  <ShieldAlert className="w-4 h-4" />
+                  <span className="hidden sm:inline">Tamper Alert!</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" />
+                  <span className="hidden sm:inline">
+                    Verify Chain ({verifiedBlockCount})
+                  </span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Account and Login"
+              onClick={() => setAuthOpen(true)}
+              className="min-h-[44px] min-w-[44px] rounded-lg border border-outline bg-surface-lowest hover:bg-surface-low flex items-center justify-center cursor-pointer"
+            >
+              <UserCircle2 className="w-5 h-5 text-on-surface" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      {loading || !ledgerData ? (
+        <div className="max-w-md mx-auto px-4 py-16 text-center space-y-3">
+          <RefreshCw className="w-8 h-8 text-primary mx-auto animate-spin" />
+          <p className="bn-text text-sm font-semibold text-on-surface-variant">
+            বাকিবই খাতা ও HMAC চেইন লোড হচ্ছে...
+          </p>
+        </div>
+      ) : view === "retailer" ? (
+        <RetailerDashboard
+          data={ledgerData}
+          activeTab={retailerTab}
+          onTabChange={setRetailerTab}
+          onRefresh={fetchLedger}
+          tamperSimulatedTxId={tamperSimulatedTxId}
+          onToggleTamper={setTamperSimulatedTxId}
+        />
+      ) : (
+        <ConsumerPortal data={ledgerData} onRefresh={fetchLedger} />
+      )}
+
+      <AuthModal
+        open={authOpen}
+        session={session}
+        verifiedBlockCount={verifiedBlockCount}
+        onClose={() => setAuthOpen(false)}
+        onLogin={(s) => {
+          setSession(s);
+          setView(s.role);
+        }}
+        onLogout={() => setSession(null)}
+      />
+    </div>
+  );
+}
