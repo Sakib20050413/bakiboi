@@ -67,7 +67,8 @@ export function TrustRecoveryTab({ data, shopName }: Props) {
   const withDue = entries.filter((e) => e.profile.outstandingPaisa > 0);
   const defaultId =
     [...withDue].sort((a, b) => a.profile.score - b.profile.score)[0]?.ledger.id ?? entries[0]?.ledger.id;
-  const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  // Keep the chosen customer selected even when scores change after a payment
+  const [selectedId, setSelectedId] = useState<string | undefined>(defaultId);
   const sel: CustomerEntry | undefined = entries.find((e) => e.ledger.id === (selectedId ?? defaultId));
 
   const [tone, setTone] = useState<ReminderTone>("soft");

@@ -26,7 +26,8 @@ type Step = "choose" | "verifying" | "done";
 export function PayDuePanel({ ledgerId, shopName, customerName, duePaisa }: Props) {
   const { addPayment } = usePayments();
   const half = Math.round(duePaisa / 200) * 100; // round to whole taka
-  const weekly = Math.min(duePaisa, Math.max(10_000, Math.ceil(duePaisa / 6 / 100) * 100));
+  // ~6 weekly instalments, rounded up to the nearest ৳50 (min ৳100)
+  const weekly = Math.min(duePaisa, Math.max(10_000, Math.ceil(duePaisa / 6 / 5_000) * 5_000));
   const plans = [
     { id: "full", name: "পুরোটা", info: "আজই হিসাব শেষ", amt: duePaisa },
     { id: "half", name: "অর্ধেক", info: "বাকিটা পরে দেবেন", amt: half },
