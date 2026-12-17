@@ -104,7 +104,13 @@ export default function BakiBoiApp() {
           </div>
 
           {/* Explicit DEMO SWITCH Pill */}
-          <div className="flex items-center gap-1.5 bg-surface-container p-1 rounded-full">
+          <div
+            className="flex items-center gap-1 sm:gap-1.5 bg-surface-container p-1 rounded-full"
+            aria-label="Demo mode role switcher"
+          >
+            <span className="md:hidden pl-2 pr-0.5 text-[10px] font-extrabold tracking-wider text-on-surface-variant uppercase">
+              DEMO
+            </span>
             <span className="hidden md:inline pl-2 text-[10px] font-extrabold tracking-wider text-on-surface-variant uppercase">
               DEMO SWITCH:
             </span>
