@@ -178,7 +178,7 @@ export default function BakiBoiApp() {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
-      <header className="sticky top-0 z-30 bg-vault-deep/95 backdrop-blur-md border-b border-vault-border text-vault-ink no-print">
+      <header className="lg:sticky top-0 z-30 bg-vault-deep/95 backdrop-blur-md border-b border-vault-border text-vault-ink no-print">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
