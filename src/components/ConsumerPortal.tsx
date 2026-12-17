@@ -149,7 +149,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
       </div>
 
       {/* Hero Balance Card — Strictly separates Confirmed vs Pending */}
-      <div className="bg-surface-lowest border border-outline-variant rounded-xl p-5 shadow-xs space-y-3">
+      <div className="bg-surface-lowest border border-outline-variant rounded-xl p-5 shadow-xs space-y-3 fintech-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="bn-text text-sm font-semibold text-on-surface-variant">
             মোট নিশ্চিত বাকি (Confirmed Due)
@@ -212,7 +212,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
             return (
               <div
                 key={tx.id}
-                className="bg-warning-container border border-warning/50 rounded-xl p-4 sm:p-5 space-y-4"
+                className="bg-warning-container border border-warning/50 rounded-xl p-4 sm:p-5 space-y-4 fintech-card"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">

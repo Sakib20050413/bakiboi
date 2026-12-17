@@ -60,13 +60,22 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Tactile 3D paper receipt edge — ONLY for Landing Hero showcase */
+/* Tactile 3D paper receipt edge — Landing Hero & QR Showcase */
 .receipt-3d {
   box-shadow:
-    0 20px 40px -15px rgba(15, 23, 42, 0.14),
-    0 4px 12px -2px rgba(6, 95, 70, 0.08),
+    0 24px 48px -18px rgba(15, 23, 42, 0.16),
+    0 8px 20px -6px rgba(6, 95, 70, 0.10),
     0 1px 0 0 #E5E7EB;
   position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.receipt-3d-tampered {
+  box-shadow:
+    0 24px 48px -18px rgba(220, 38, 38, 0.24),
+    0 8px 20px -6px rgba(153, 27, 27, 0.16),
+    0 1px 0 0 #FECACA;
 }
 
 .receipt-3d::after {
@@ -79,6 +88,137 @@ textarea:focus-visible {
   background-image: radial-gradient(circle at 8px 8px, transparent 6px, #FFFFFF 6.5px);
   background-size: 16px 8px;
   background-repeat: repeat-x;
+}
+
+.receipt-3d-tampered::after {
+  background-image: radial-gradient(circle at 8px 8px, transparent 6px, #FEF2F2 6.5px);
+}
+
+/* Warm paper ledger subtle ruled grid backdrop (Stripe/Mercury editorial craft, zero neon slop) */
+.ledger-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(6, 95, 70, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Cryptographic receipt barcode accent */
+.receipt-barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    #0F172A 0px,
+    #0F172A 2px,
+    transparent 2px,
+    transparent 4px,
+    #0F172A 4px,
+    #0F172A 5px,
+    transparent 5px,
+    transparent 8px,
+    #0F172A 8px,
+    #0F172A 11px,
+    transparent 11px,
+    transparent 13px
+  );
+  opacity: 0.22;
+}
+
+/* 3D Perspective Stage & Floating Elevation */
+.perspective-stage {
+  perspective: 1100px;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes tamper-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-0.8deg); }
+  40% { transform: translateX(5px) rotate(0.8deg); }
+  60% { transform: translateX(-3px) rotate(-0.4deg); }
+  80% { transform: translateX(3px) rotate(0.4deg); }
+}
+
+@keyframes sync-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes chain-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 5.5s ease-in-out infinite;
+}
+
+.animate-tamper-shake {
+  animation: tamper-shake 340ms ease-out 1;
+}
+
+.animate-sync-ping {
+  animation: sync-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 640ms ease-in-out infinite;
+}
+
+.animate-chain-pulse {
+  animation: chain-pulse 2.2s ease-in-out infinite;
+}
+
+/* Tactile fintech card & button transitions (120ms-180ms, zero bounce/elastic slop) */
+.fintech-card {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease-out;
+}
+
+.fintech-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12),
+              0 2px 6px -2px rgba(6, 95, 70, 0.06);
+}
+
+.tactile-press {
+  transition: transform 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float,
+  .animate-tamper-shake,
+  .animate-sync-ping,
+  .animate-eq-bar,
+  .animate-chain-pulse {
+    animation: none !important;
+  }
+  .fintech-card:hover,
+  .tactile-press:active:not(:disabled) {
+    transform: none !important;
+  }
 }
 
 /* Mobile bottom nav safe area */

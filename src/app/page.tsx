@@ -92,12 +92,17 @@ export default function BakiBoiApp() {
               <p className="bn-text font-extrabold text-sm sm:text-base text-on-surface truncate">
                 {view === "retailer" ? "রহিম স্টোর, কুমিল্লা" : "করিম মিয়া • কাস্টমার"}
               </p>
-              <p className="text-[11px] text-on-surface-variant flex items-center gap-1">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    syncError ? "bg-error" : "bg-primary"
-                  }`}
-                />
+              <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  {!syncError && (
+                    <span className="animate-sync-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      syncError ? "bg-error" : "bg-primary"
+                    }`}
+                  />
+                </span>
                 <span>{syncError ? "Reconnecting..." : "Live Synced (1.5s)"}</span>
               </p>
             </div>

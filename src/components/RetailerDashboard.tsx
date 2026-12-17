@@ -646,7 +646,7 @@ export function RetailerDashboard({
             {/* Capture Action Tiles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Tile A: Product MRP Photo Scan */}
-              <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+              <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-3 fintech-card">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -682,7 +682,7 @@ export function RetailerDashboard({
               </div>
 
               {/* Tile B: Bangla Voice Billing */}
-              <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+              <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-3 fintech-card">
                 <button
                   type="button"
                   disabled={Boolean(aiLoading)}
@@ -706,12 +706,27 @@ export function RetailerDashboard({
                       <Mic className="w-5 h-5" />
                     )}
                   </div>
-                  <div>
-                    <p className="font-bold text-sm">
-                      {isRecording
-                        ? `Recording... ${recordSecs}s (Tap Stop)`
-                        : "Bangla Voice Bill"}
-                    </p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-sm">
+                        {isRecording
+                          ? `Recording... ${recordSecs}s (Tap Stop)`
+                          : "Bangla Voice Bill"}
+                      </p>
+                      {isRecording && (
+                        <span aria-hidden="true" className="inline-flex items-end gap-0.5 h-3.5">
+                          <span className="w-0.5 h-full bg-on-primary rounded-full animate-eq-bar" />
+                          <span
+                            className="w-0.5 h-full bg-on-primary rounded-full animate-eq-bar"
+                            style={{ animationDelay: "160ms" }}
+                          />
+                          <span
+                            className="w-0.5 h-full bg-on-primary rounded-full animate-eq-bar"
+                            style={{ animationDelay: "320ms" }}
+                          />
+                        </span>
+                      )}
+                    </div>
                     <p className="bn-text text-xs opacity-90">
                       বলুন: &ldquo;আলু ১ কেজি ৬০ টাকা, নগদ ৫০&rdquo;
                     </p>
@@ -1628,7 +1643,7 @@ export function RetailerDashboard({
           aria-label="Customer QR Confirmation"
           className="fixed inset-0 z-50 bg-on-surface/55 backdrop-blur-xs flex items-center justify-center p-4 no-print"
         >
-          <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 space-y-4 shadow-xl text-center">
+          <div className="receipt-3d bg-surface-lowest border border-outline-variant rounded-t-xl w-full max-w-md p-5 space-y-4 text-center">
             {createdQrLiveTx?.status === "DUAL_VERIFIED" ? (
               <div className="bg-success-container border border-primary rounded-xl p-5 space-y-2">
                 <ShieldCheck className="w-12 h-12 text-primary mx-auto" />
