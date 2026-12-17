@@ -24,6 +24,8 @@ export function LandingView({
   onOpenConsumer,
   verifiedBlockCount,
 }: LandingViewProps) {
+  const displayBlockCount = verifiedBlockCount > 0 ? verifiedBlockCount : 6;
+
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       {/* Top Navbar */}
@@ -133,7 +135,7 @@ export function LandingView({
                     রহিম স্টোর, কুমিল্লা
                   </p>
                   <p className="bn-text text-xs text-on-surface-variant">
-                    ক্রেতা: করিম মিয়া • Verified Chain ({verifiedBlockCount} Blocks)
+                    ক্রেতা: করিম মিয়া • Verified Chain ({displayBlockCount} Blocks)
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-success-container text-primary text-xs font-bold inline-flex items-center gap-1 shrink-0">
