@@ -44,6 +44,7 @@ import {
 } from "@/lib/client-utils";
 import { DEMO_ACCOUNTS, DEMO_LEDGERS, DEMO_PRESETS } from "@/lib/demo-data";
 import type { BkashScreenResult } from "@/lib/bkash";
+import { useLang } from "@/lib/i18n";
 
 export type RetailerTab = "quick_bill" | "khata" | "bkash" | "pdf";
 
@@ -70,6 +71,7 @@ export function RetailerDashboard({
   tamperSimulatedTxId,
   onToggleTamper,
 }: RetailerDashboardProps) {
+  const { t } = useLang();
   // Tab 1: Quick Bill state
   const [selectedLedgerId, setSelectedLedgerId] = useState<string>(
     DEMO_LEDGERS.KARIM_LEDGER
@@ -617,10 +619,10 @@ export function RetailerDashboard({
       <div className="hidden lg:flex items-center gap-2 border-b border-outline-variant pb-3 mb-6 no-print">
         {(
           [
-            { id: "quick_bill", label: "Quick Bill & Capture", icon: Camera },
-            { id: "khata", label: "Customer Khata & SMEChain", icon: BookOpen },
-            { id: "bkash", label: "Simulated bKash Screener", icon: Smartphone },
-            { id: "pdf", label: "CMSME Bank PDF", icon: FileText },
+            { id: "quick_bill", label: t("কুইক বিল ও স্ক্যান", "Quick Bill & Capture"), icon: Camera },
+            { id: "khata", label: t("কাস্টমার খাতা ও চেইন", "Customer Khata & SMEChain"), icon: BookOpen },
+            { id: "bkash", label: t("সিমুলেটেড bKash যাচাই", "Simulated bKash Screener"), icon: Smartphone },
+            { id: "pdf", label: t("CMSME ব্যাংক PDF", "CMSME Bank PDF"), icon: FileText },
           ] as const
         ).map((tab) => (
           <button
@@ -665,9 +667,11 @@ export function RetailerDashboard({
                     <Camera className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="font-bold text-sm">Scan Product MRP</p>
+                    <p className="font-bold text-sm bn-text">
+                      {t("পণ্যের MRP ছবি স্ক্যান", "Scan Product MRP")}
+                    </p>
                     <p className="bn-text text-xs opacity-90">
-                      চিপস/সাবানের প্যাকেটের ছবি তুলুন
+                      {t("চিপস/সাবানের প্যাকেটের ছবি তুলুন", "Snap chips, soap, or oil packet MRP")}
                     </p>
                   </div>
                 </button>
@@ -708,10 +712,10 @@ export function RetailerDashboard({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="font-bold text-sm">
+                      <p className="font-bold text-sm bn-text">
                         {isRecording
-                          ? `Recording... ${recordSecs}s (Tap Stop)`
-                          : "Bangla Voice Bill"}
+                          ? t(`রেকর্ডিং... ${recordSecs}s (থামুন)`, `Recording... ${recordSecs}s (Tap Stop)`)
+                          : t("বাংলা ভয়েস বিল", "Bangla Voice Bill")}
                       </p>
                       {isRecording && (
                         <span aria-hidden="true" className="inline-flex items-end gap-0.5 h-3.5">
@@ -728,7 +732,10 @@ export function RetailerDashboard({
                       )}
                     </div>
                     <p className="bn-text text-xs opacity-90">
-                      বলুন: &ldquo;আলু ১ কেজি ৬০ টাকা, নগদ ৫০&rdquo;
+                      {t(
+                        'বলুন: "আলু ১ কেজি ৬০ টাকা, নগদ ৫০"',
+                        'Speak: "Alu 1 kg 60 taka, paid 50"'
+                      )}
                     </p>
                   </div>
                 </button>
@@ -749,7 +756,10 @@ export function RetailerDashboard({
                 htmlFor="voice-transcript-input"
                 className="bn-text text-xs font-bold text-on-surface-variant block"
               >
-                বাংলা ভয়েস / টেক্সট এডিট (ছবি ও ভয়েস Google Gemini-তে process হয় • সর্বোচ্চ ৪৫ সেকেন্ড)
+                {t(
+                  "বাংলা ভয়েস / টেক্সট এডিট (ছবি ও ভয়েস Google Gemini-তে process হয় • সর্বোচ্চ ৪৫ সেকেন্ড)",
+                  "Bangla Voice / Text Edit (Media processed via Google Gemini • max 45s)"
+                )}
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -757,7 +767,10 @@ export function RetailerDashboard({
                   type="text"
                   value={voiceTranscript}
                   onChange={(e) => setVoiceTranscript(e.target.value)}
-                  placeholder="যেমন: আলু ১ কেজি ৬০ টাকা, নগদ ৫০ দিয়েছে"
+                  placeholder={t(
+                    "যেমন: আলু ১ কেজি ৬০ টাকা, নগদ ৫০ দিয়েছে",
+                    "e.g. Potatoes 1 kg 60 taka, paid 50"
+                  )}
                   className="min-h-[44px] flex-1 px-3 rounded-lg border border-outline bg-surface-lowest text-sm bn-text text-on-surface"
                 />
                 <button
@@ -766,7 +779,7 @@ export function RetailerDashboard({
                   onClick={() => submitVoiceToApi({ transcriptText: voiceTranscript })}
                   className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed text-[13px] font-bold bn-text cursor-pointer"
                 >
-                  AI দিয়ে বিল বানান
+                  {t("AI দিয়ে বিল বানান", "Build Bill with AI")}
                 </button>
               </div>
             </div>
@@ -970,8 +983,11 @@ export function RetailerDashboard({
                 <Send className="w-4 h-4" />
                 <span>
                   {savingBill
-                    ? "সার্ভারে সেভ হচ্ছে..."
-                    : "বিল সেভ ও ক্রেতাকে পাঠান (Save & Show QR)"}
+                    ? t("সার্ভারে সেভ হচ্ছে...", "Saving to server...")
+                    : t(
+                        "বিল সেভ ও ক্রেতাকে পাঠান (Save & Show QR)",
+                        "Save & Send to Buyer (Show QR)"
+                      )}
                 </span>
               </button>
             </div>
@@ -1812,10 +1828,10 @@ export function RetailerDashboard({
         <div className="grid grid-cols-4 gap-1 px-2 pt-1.5">
           {(
             [
-              { id: "quick_bill", label: "Quick Bill", icon: Camera },
-              { id: "khata", label: "Khata", icon: BookOpen },
+              { id: "quick_bill", label: t("কুইক বিল", "Quick Bill"), icon: Camera },
+              { id: "khata", label: t("খাতা", "Khata"), icon: BookOpen },
               { id: "bkash", label: "bKash", icon: Smartphone },
-              { id: "pdf", label: "Bank PDF", icon: FileText },
+              { id: "pdf", label: t("ব্যাংক PDF", "Bank PDF"), icon: FileText },
             ] as const
           ).map((tab) => (
             <button

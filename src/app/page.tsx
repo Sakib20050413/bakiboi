@@ -6,10 +6,11 @@ import {
   ShieldAlert,
   Store,
   User,
-  Home,
   UserCircle2,
   RefreshCw,
 } from "lucide-react";
+import { BakiBoiMark } from "@/components/BakiBoiLogo";
+import { LanguageToggle, useLang } from "@/lib/i18n";
 import { LandingView } from "@/components/LandingView";
 import {
   RetailerDashboard,
@@ -22,6 +23,7 @@ import type { LedgerApiPayload } from "@/lib/client-utils";
 type ViewMode = "landing" | "retailer" | "consumer";
 
 export default function BakiBoiApp() {
+  const { t } = useLang();
   const [view, setView] = useState<ViewMode>("landing");
   const [retailerTab, setRetailerTab] = useState<RetailerTab>("quick_bill");
   const [ledgerData, setLedgerData] = useState<LedgerApiPayload | null>(null);
@@ -83,14 +85,17 @@ export default function BakiBoiApp() {
             <button
               type="button"
               onClick={() => setView("landing")}
-              aria-label="Back to landing"
-              className="min-h-[44px] min-w-[44px] rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="BakiBoi Home"
+              title="BakiBoi Home"
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center shrink-0 cursor-pointer tactile-press"
             >
-              <Home className="w-5 h-5" />
+              <BakiBoiMark className="w-10 h-10 rounded-xl shadow-xs" />
             </button>
             <div className="min-w-0">
               <p className="bn-text font-extrabold text-sm sm:text-base text-on-surface truncate">
-                {view === "retailer" ? "রহিম স্টোর, কুমিল্লা" : "করিম মিয়া • কাস্টমার"}
+                {view === "retailer"
+                  ? t("রহিম স্টোর, কুমিল্লা", "Rahim Store, Cumilla")
+                  : t("করিম মিয়া • কাস্টমার", "Karim Mia • Customer")}
               </p>
               <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2 shrink-0">
@@ -103,7 +108,11 @@ export default function BakiBoiApp() {
                     }`}
                   />
                 </span>
-                <span>{syncError ? "Reconnecting..." : "Live Synced (1.5s)"}</span>
+                <span className="bn-text">
+                  {syncError
+                    ? t("পুনরায় সংযুক্ত হচ্ছে...", "Reconnecting...")
+                    : t("লাইভ সিঙ্কড (1.5s)", "Live Synced (1.5s)")}
+                </span>
               </p>
             </div>
           </div>
@@ -129,7 +138,7 @@ export default function BakiBoiApp() {
               }`}
             >
               <Store className="w-3.5 h-3.5" />
-              <span>Retailer</span>
+              <span className="bn-text">{t("দোকানদার", "Retailer")}</span>
             </button>
             <button
               type="button"
@@ -141,12 +150,13 @@ export default function BakiBoiApp() {
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Consumer</span>
+              <span className="bn-text">{t("ক্রেতা", "Consumer")}</span>
             </button>
           </div>
 
-          {/* Right Controls: Verify Chain + Account */}
-          <div className="flex items-center gap-2">
+          {/* Right Controls: Language + Verify Chain + Account */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <LanguageToggle compact />
             <button
               type="button"
               aria-label={tamperSimulatedTxId ? "Tamper alert — Verify chain" : "Verify chain"}

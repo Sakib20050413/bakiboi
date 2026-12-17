@@ -20,6 +20,7 @@ import {
   type TransactionRow,
 } from "@/lib/client-utils";
 import { DEMO_ACCOUNTS } from "@/lib/demo-data";
+import { useLang } from "@/lib/i18n";
 
 interface ConsumerPortalProps {
   data: LedgerApiPayload;
@@ -29,6 +30,7 @@ interface ConsumerPortalProps {
 const DISPUTE_REASONS = ["দাম বেশি লেখা হয়েছে", "আইটেম ভুল আছে", "আমি টাকা দিয়ে দিয়েছি"];
 
 export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
+  const { t } = useLang();
   const [selectedConsumerId, setSelectedConsumerId] = useState<string>(
     DEMO_ACCOUNTS.KARIM_ID
   );
@@ -128,10 +130,15 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="bn-text text-xl font-extrabold text-on-surface">
-            {activeConsumer?.display_name || "করিম মিয়া"} • কাস্টমার পোর্টাল
+            {activeConsumer?.display_name || "করিম মিয়া"} •{" "}
+            {t("কাস্টমার পোর্টাল", "Customer Portal")}
           </h1>
           <p className="bn-text text-xs text-on-surface-variant">
-            {activeConsumer?.phone_masked} • আপনার অনুমোদন ছাড়া কোনো বাকি নিশ্চিত হয় না
+            {activeConsumer?.phone_masked} •{" "}
+            {t(
+              "আপনার অনুমোদন ছাড়া কোনো বাকি নিশ্চিত হয় না",
+              "No due becomes confirmed without your explicit consent"
+            )}
           </p>
         </div>
         <select
@@ -152,10 +159,10 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
       <div className="bg-surface-lowest border border-outline-variant rounded-xl p-5 shadow-xs space-y-3 fintech-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="bn-text text-sm font-semibold text-on-surface-variant">
-            মোট নিশ্চিত বাকি (Confirmed Due)
+            {t("মোট নিশ্চিত বাকি (Confirmed Due)", "Total Confirmed Due")}
           </p>
           <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold">
-            {totalSettled} Settled Bills
+            {totalSettled} {t("নিষ্পত্তিকৃত বিল", "Settled Bills")}
           </span>
         </div>
 
@@ -165,13 +172,16 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
           </p>
           {pendingBakiPaisa > 0 && (
             <span className="px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/40 text-xs sm:text-sm font-bold taka">
-              + {formatTaka(pendingBakiPaisa)} Pending
+              + {formatTaka(pendingBakiPaisa)} {t("অপেক্ষমাণ", "Pending")}
             </span>
           )}
         </div>
 
         <p className="bn-text text-xs text-on-surface-variant">
-          অপেক্ষমাণ (Pending) বিল আপনি <strong>✅ ঠিক আছে</strong> না বলা পর্যন্ত নিশ্চিত বাকিতে যোগ হয় না।
+          {t(
+            "অপেক্ষমাণ (Pending) বিল আপনি ✅ ঠিক আছে না বলা পর্যন্ত নিশ্চিত বাকিতে যোগ হয় না।",
+            "Pending bills are never added to Confirmed Due until you tap Confirm."
+          )}
         </p>
       </div>
 
@@ -193,7 +203,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
       <section className="space-y-3">
         <h2 className="bn-text font-bold text-base text-on-surface flex items-center gap-2">
           <Clock className="w-5 h-5 text-warning" />
-          অপেক্ষমাণ অনুমোদন ({pendingTxs.length})
+          {t(`অপেক্ষমাণ অনুমোদন (${pendingTxs.length})`, `Pending Approval (${pendingTxs.length})`)}
         </h2>
 
         {pendingTxs.length === 0 ? (

@@ -18,6 +18,8 @@ import {
   type EncryptedVaultEnvelope,
 } from "@/lib/vault";
 import type { LedgerApiPayload } from "@/lib/client-utils";
+import { BakiBoiMark } from "@/components/BakiBoiLogo";
+import { useLang } from "@/lib/i18n";
 
 export interface DemoSession {
   role: "retailer" | "consumer";
@@ -45,6 +47,7 @@ export function AuthModal({
   onLogin,
   onLogout,
 }: AuthModalProps) {
+  const { t } = useLang();
   const [role, setRole] = useState<"retailer" | "consumer">("retailer");
   const [phone, setPhone] = useState("+88 01711-000101");
   const [pin, setPin] = useState("");
@@ -174,10 +177,12 @@ export function AuthModal({
     >
       <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-primary" />
+          <div className="flex items-center gap-2.5">
+            <BakiBoiMark className="w-8 h-8 rounded-lg shrink-0" />
             <h2 id="auth-modal-title" className="bn-text font-bold text-lg text-on-surface">
-              {session ? "সেশন ও AES-256-GCM ব্যাকআপ" : "লগইন করুন (Demo Mode)"}
+              {session
+                ? t("সেশন ও AES-256-GCM ব্যাকআপ", "Session & AES-256-GCM Backup")
+                : t("লগইন করুন (Demo Mode)", "Sign In (Demo Mode)")}
             </h2>
           </div>
           <button
