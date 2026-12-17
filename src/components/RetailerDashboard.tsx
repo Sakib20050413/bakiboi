@@ -151,6 +151,11 @@ export function RetailerDashboard({
 
   const accountById = new Map(data.accounts.map((a) => [a.id, a]));
   const ledgerById = new Map(data.ledgers.map((l) => [l.id, l]));
+  // Signed-in shop's name comes from the ledger data (never hardcoded)
+  const shopName =
+    accountById.get(DEMO_ACCOUNTS.RETAILER_ID)?.shop_name ||
+    data.accounts.find((a) => a.role === "retailer")?.shop_name ||
+    "\u0986\u09ae\u09be\u09b0 \u09a6\u09cb\u0995\u09be\u09a8";
 
   // Aggregate KPIs (100% deterministic from DB — zero hardcoded counts!)
   const allSummary = computeBalanceSummary(data.transactions);
@@ -454,6 +459,8 @@ export function RetailerDashboard({
         });
         onToggleTamper(tx.id);
       }
+    } catch {
+      /* network drop: keep the clean chain view */
     } finally {
       setTamperLoading(false);
     }
@@ -526,13 +533,14 @@ export function RetailerDashboard({
     tone: "soft" | "normal" | "urgent"
   ): string {
     const amt = formatTaka(confirmedPaisa);
+    const shopShort = shopName.split(",")[0];
     if (tone === "soft") {
-      return `আসসালামু আলাইকুম ${name} ভাই, রহিম স্টোর থেকে বলছি। আপনার দুজনের নিশ্চিত করা বাকি ${amt} (${overdueDays} দিন)। সুবিধামতো সময়ে পরিশোধ করলে খুব উপকৃত হবো। ধন্যবাদ।`;
+      return `আসসালামু আলাইকুম ${name} ভাই, ${shopShort} থেকে বলছি। আপনার দুজনের নিশ্চিত করা বাকি ${amt} (${overdueDays} দিন)। সুবিধামতো সময়ে পরিশোধ করলে খুব উপকৃত হবো। ধন্যবাদ।`;
     }
     if (tone === "normal") {
-      return `আসসালামু আলাইকুম ${name} ভাই, রহিম স্টোর-এ আপনার নিশ্চিত বকেয়া ${amt} (${overdueDays} দিন হয়েছে)। অনুগ্রহ করে এই সপ্তাহের মধ্যে হিসাবটি পরিশোধ করবেন।`;
+      return `আসসালামু আলাইকুম ${name} ভাই, ${shopShort}-এ আপনার নিশ্চিত বকেয়া ${amt} (${overdueDays} দিন হয়েছে)। অনুগ্রহ করে এই সপ্তাহের মধ্যে হিসাবটি পরিশোধ করবেন।`;
     }
-    return `সম্মানিত ${name} ভাই, রহিম স্টোর-এ আপনার নিশ্চিত বকেয়া ${amt} ইতিমধ্যেই ${overdueDays} দিন পার হয়ে গেছে। দোকানের মালামাল তোলার জন্য আগামীকালের মধ্যে টাকাটা খুব জরুরি।`;
+    return `সম্মানিত ${name} ভাই, ${shopShort}-এ আপনার নিশ্চিত বকেয়া ${amt} ইতিমধ্যেই ${overdueDays} দিন পার হয়ে গেছে। দোকানের মালামাল তোলার জন্য আগামীকালের মধ্যে টাকাটা খুব জরুরি।`;
   }
 
   async function copyText(key: string, text: string) {
@@ -1561,7 +1569,7 @@ export function RetailerDashboard({
                   BakiBoi (বাকিবই) • CMSME Credit Readiness Summary
                 </p>
                 <h2 className="bn-text text-xl font-extrabold text-on-surface mt-0.5">
-                  রহিম স্টোর, কুমিল্লা
+                  {shopName}
                 </h2>
                 <p className="text-xs text-on-surface-variant">
                   Generated: {formatDateBn(data.syncedAt)} • Server-Authenticated HMAC-SHA256 Chain

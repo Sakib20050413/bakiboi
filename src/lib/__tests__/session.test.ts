@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoAccount, formatBdPhone, normalizeBdPhone } from "../session";
+import { aiTakaToPaisa } from "../money";
 
 describe("Bangladesh phone validation for sign-in", () => {
   it("accepts local, 88 and +88 forms with spaces or dashes", () => {
@@ -22,5 +23,18 @@ describe("Bangladesh phone validation for sign-in", () => {
     expect(r.shopName).toBeTruthy();
     expect(r.phone).toBe("+88 01711-000101");
     expect(demoAccount("consumer").shopName).toBeUndefined();
+  });
+});
+
+describe("AI Taka to paisa (rounded, never throws on 3+ decimals)", () => {
+  it("rounds AI amounts to the nearest paisa", () => {
+    expect(aiTakaToPaisa(60)).toBe(6000);
+    expect(aiTakaToPaisa(33.333)).toBe(3333);
+    expect(aiTakaToPaisa(10.005)).toBeGreaterThanOrEqual(1000);
+  });
+  it("rejects negative and non-finite AI amounts", () => {
+    expect(() => aiTakaToPaisa(-1)).toThrow();
+    expect(() => aiTakaToPaisa(Number.NaN)).toThrow();
+    expect(() => aiTakaToPaisa(Number.POSITIVE_INFINITY)).toThrow();
   });
 });

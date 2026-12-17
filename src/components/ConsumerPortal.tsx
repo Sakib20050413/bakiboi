@@ -383,7 +383,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
                       {items.map((i) => i.name).join(", ")}
                     </p>
                     <p className="text-xs text-on-surface-variant">
-                      রহিম স্টোর, কুমিল্লা • {formatDateBn(tx.confirmed_at_iso)}
+                      {retailerById.get(ledgerById.get(tx.ledger_id)?.retailer_id ?? "")?.shop_name || "দোকান"} • {formatDateBn(tx.confirmed_at_iso)}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

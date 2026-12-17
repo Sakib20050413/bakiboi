@@ -15,7 +15,7 @@ export async function GET(
     const { data: tx, error: txErr } = await supabase
       .from("transactions")
       .select(
-        "id, ledger_id, idempotency_key, seq_no, created_by_account_id, confirmed_by_account_id, source_mode, items_canonical_json, total_paisa, paid_paisa, baki_paisa, status, dispute_reason, prev_hash, record_hmac, created_at_iso, confirmed_at_iso"
+        "id, ledger_id, seq_no, created_by_account_id, confirmed_by_account_id, source_mode, items_canonical_json, total_paisa, paid_paisa, baki_paisa, status, dispute_reason, prev_hash, record_hmac, created_at_iso, confirmed_at_iso"
       )
       .eq("id", id)
       .single();

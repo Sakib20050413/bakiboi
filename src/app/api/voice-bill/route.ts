@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getGeminiConfig } from "@/lib/supabase";
 import { VoiceBillResponseSchema } from "@/lib/schemas";
-import { takaToPaisa, computeBillTotals } from "@/lib/money";
+import { aiTakaToPaisa, computeBillTotals } from "@/lib/money";
 
 export async function POST(req: Request) {
   try {
@@ -105,7 +105,7 @@ Return ONLY valid JSON:
 
     // Deterministic integer-paisa conversion & math
     const normalizedItems = items.map((it) => {
-      const linePaisa = takaToPaisa(it.line_taka);
+      const linePaisa = aiTakaToPaisa(it.line_taka);
       return {
         name: it.name,
         qty: it.qty,
@@ -117,7 +117,7 @@ Return ONLY valid JSON:
       };
     });
 
-    const paidPaisa = takaToPaisa(paid_taka);
+    const paidPaisa = aiTakaToPaisa(paid_taka);
     let warning: string | null = null;
     let safePaidPaisa = paidPaisa;
     try {

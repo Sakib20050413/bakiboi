@@ -49,6 +49,15 @@ export async function POST(req: Request) {
       );
     }
 
+    // An idempotent replay returns the existing row: never hand its confirm token
+    // back, otherwise anyone holding an idempotency key could confirm as the customer.
+    if (data.confirm_token !== confirmToken) {
+      return NextResponse.json(
+        { ok: false, error: "এই বিল আগেই তৈরি হয়েছে (duplicate request)" },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       transaction: data,

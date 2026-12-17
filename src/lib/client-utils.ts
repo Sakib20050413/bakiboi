@@ -23,7 +23,7 @@ export interface LedgerRow {
 export interface TransactionRow {
   id: string;
   ledger_id: string;
-  idempotency_key: string;
+  idempotency_key?: string;
   seq_no: number | null;
   created_by_account_id: string;
   confirmed_by_account_id: string | null;

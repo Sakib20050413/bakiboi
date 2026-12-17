@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getGeminiConfig } from "@/lib/supabase";
 import { MrpScanResponseSchema } from "@/lib/schemas";
-import { takaToPaisa } from "@/lib/money";
+import { aiTakaToPaisa } from "@/lib/money";
 
 export async function POST(req: Request) {
   try {
@@ -96,7 +96,7 @@ Return ONLY valid JSON matching:
     const { product_name, mrp_taka, confidence, multiple_prices_found, notes } =
       parsed.data;
 
-    const mrp_paisa = mrp_taka !== null ? takaToPaisa(mrp_taka) : 0;
+    const mrp_paisa = mrp_taka !== null ? aiTakaToPaisa(mrp_taka) : 0;
     const needsReview = mrp_taka === null || confidence < 0.85 || multiple_prices_found;
 
     return NextResponse.json({

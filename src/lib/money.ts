@@ -36,6 +36,22 @@ export function takaToPaisa(input: number | string): number {
 }
 
 /**
+ * Converts a Taka number returned by the AI (which may carry 3+ decimals, e.g. 33.333)
+ * into integer paisa by rounding to the nearest paisa. Rejects NaN, Infinity and negatives.
+ * Use this ONLY for AI-extracted numbers; user-typed amounts keep the strict takaToPaisa.
+ */
+export function aiTakaToPaisa(taka: number): number {
+  if (typeof taka !== "number" || !Number.isFinite(taka) || taka < 0) {
+    throw new Error(`Invalid AI Taka amount: ${taka}`);
+  }
+  const paisa = Math.round(taka * 100);
+  if (!Number.isSafeInteger(paisa)) {
+    throw new Error(`Amount exceeds safe integer range: ${taka}`);
+  }
+  return paisa;
+}
+
+/**
  * Formats integer paisa as clean Bangladeshi Taka string (e.g. 7000 -> "৳70", 7050 -> "৳70.50").
  */
 export function formatTaka(paisa: number): string {

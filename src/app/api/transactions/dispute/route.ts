@@ -25,6 +25,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "বিল পাওয়া যায়নি" }, { status: 404 });
     }
 
+    // Only the customer who owns this ledger may dispute its bills
+    const { data: ledger } = await supabase
+      .from("ledgers")
+      .select("consumer_id")
+      .eq("id", tx.ledger_id)
+      .single();
+    if (!ledger || ledger.consumer_id !== dispute_by_account_id) {
+      return NextResponse.json(
+        { ok: false, error: "শুধু এই খাতার ক্রেতা আপত্তি জানাতে পারেন" },
+        { status: 403 }
+      );
+    }
+
     let resolvedToken: string | null = null;
     if (confirm_token) {
       if (confirm_token !== tx.confirm_token) {
@@ -59,7 +72,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: error.message }, { status: 400 });
     }
 
-    const { confirm_token: _tok, ...safeTx } = data;
+    const safeTx = { ...data };
+    delete safeTx.confirm_token;
     return NextResponse.json({ ok: true, transaction: safeTx });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Dispute failed";
