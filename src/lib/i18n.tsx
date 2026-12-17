@@ -76,8 +76,15 @@ export function useLang() {
 }
 
 /** Accessible Bangla / English language switcher (>=44px touch target, 375px safe) */
-export function LanguageToggle({ compact = false }: { compact?: boolean }) {
+export function LanguageToggle({
+  compact = false,
+  variant = "light",
+}: {
+  compact?: boolean;
+  variant?: "light" | "dark";
+}) {
   const { lang, setLang, toggleLang } = useLang();
+  const isDark = variant === "dark";
 
   if (compact) {
     return (
@@ -86,11 +93,39 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         onClick={toggleLang}
         aria-label={lang === "bn" ? "Switch language to English" : "ভাষা বাংলায় পরিবর্তন করুন"}
         title={lang === "bn" ? "Switch to English" : "বাংলায় দেখুন"}
-        className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-outline bg-surface-lowest hover:bg-surface-low text-on-surface text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer tactile-press shrink-0"
+        className={`min-h-[44px] min-w-[44px] px-2.5 rounded-lg border text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer tactile-press shrink-0 ${
+          isDark
+            ? "border-vault-border bg-vault-mid hover:bg-primary text-vault-ink"
+            : "border-outline bg-surface-lowest hover:bg-surface-low text-on-surface"
+        }`}
       >
-        <span className={lang === "bn" ? "text-primary" : "text-on-surface-variant"}>বাং</span>
-        <span className="text-outline-variant">/</span>
-        <span className={lang === "en" ? "text-primary" : "text-on-surface-variant"}>EN</span>
+        <span
+          className={
+            lang === "bn"
+              ? isDark
+                ? "text-gold-soft"
+                : "text-primary"
+              : isDark
+              ? "text-vault-muted/70"
+              : "text-on-surface-variant"
+          }
+        >
+          বাং
+        </span>
+        <span className={isDark ? "text-vault-border" : "text-outline-variant"}>/</span>
+        <span
+          className={
+            lang === "en"
+              ? isDark
+                ? "text-gold-soft"
+                : "text-primary"
+              : isDark
+              ? "text-vault-muted/70"
+              : "text-on-surface-variant"
+          }
+        >
+          EN
+        </span>
       </button>
     );
   }
@@ -99,7 +134,11 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Language selection"
-      className="inline-flex items-center bg-surface-container p-0.5 rounded-lg border border-outline/40 shrink-0"
+      className={`inline-flex items-center p-0.5 rounded-lg border shrink-0 ${
+        isDark
+          ? "bg-vault-mid border-vault-border"
+          : "bg-surface-container border-outline/40"
+      }`}
     >
       <button
         type="button"
@@ -107,7 +146,11 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         aria-pressed={lang === "bn"}
         className={`min-h-[40px] px-2.5 rounded-md text-xs font-bold bn-text cursor-pointer transition-colors ${
           lang === "bn"
-            ? "bg-primary text-on-primary shadow-xs"
+            ? isDark
+              ? "bg-vault-ink text-vault-deep shadow-xs"
+              : "bg-primary text-on-primary shadow-xs"
+            : isDark
+            ? "text-vault-muted hover:text-vault-ink"
             : "text-on-surface-variant hover:text-on-surface"
         }`}
       >
@@ -119,7 +162,11 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         aria-pressed={lang === "en"}
         className={`min-h-[40px] px-2.5 rounded-md text-xs font-bold cursor-pointer transition-colors ${
           lang === "en"
-            ? "bg-primary text-on-primary shadow-xs"
+            ? isDark
+              ? "bg-vault-ink text-vault-deep shadow-xs"
+              : "bg-primary text-on-primary shadow-xs"
+            : isDark
+            ? "text-vault-muted hover:text-vault-ink"
             : "text-on-surface-variant hover:text-on-surface"
         }`}
       >

@@ -78,8 +78,8 @@ export default function BakiBoiApp() {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
-      {/* Unified App Header with Explicit DEMO SWITCH */}
-      <header className="sticky top-0 z-30 bg-surface-lowest/95 backdrop-blur border-b border-outline-variant no-print">
+      {/* Unified Deep-Vault App Command Header with Explicit DEMO SWITCH */}
+      <header className="sticky top-0 z-30 bg-vault-deep/95 backdrop-blur-md border-b border-vault-border text-vault-ink no-print">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -89,22 +89,22 @@ export default function BakiBoiApp() {
               title="BakiBoi Home"
               className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center shrink-0 cursor-pointer tactile-press"
             >
-              <BakiBoiMark className="w-10 h-10 rounded-xl shadow-xs" />
+              <BakiBoiMark className="w-10 h-10 rounded-xl shadow-xs ring-1 ring-vault-muted/25" />
             </button>
             <div className="min-w-0">
-              <p className="bn-text font-extrabold text-sm sm:text-base text-on-surface truncate">
+              <p className="bn-text font-extrabold text-sm sm:text-base text-vault-ink truncate">
                 {view === "retailer"
                   ? t("রহিম স্টোর, কুমিল্লা", "Rahim Store, Cumilla")
                   : t("করিম মিয়া • কাস্টমার", "Karim Mia • Customer")}
               </p>
-              <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5">
+              <p className="text-[11px] text-vault-muted flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2 shrink-0">
                   {!syncError && (
-                    <span className="animate-sync-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
+                    <span className="animate-sync-ping absolute inline-flex h-full w-full rounded-full bg-vault-muted opacity-65" />
                   )}
                   <span
                     className={`relative inline-flex rounded-full h-2 w-2 ${
-                      syncError ? "bg-error" : "bg-primary"
+                      syncError ? "bg-error" : "bg-gold-soft"
                     }`}
                   />
                 </span>
@@ -119,22 +119,22 @@ export default function BakiBoiApp() {
 
           {/* Explicit DEMO SWITCH Pill */}
           <div
-            className="flex items-center gap-1 sm:gap-1.5 bg-surface-container p-1 rounded-full"
+            className="flex items-center gap-1 sm:gap-1.5 bg-vault-mid border border-vault-border p-1 rounded-full"
             aria-label="Demo mode role switcher"
           >
-            <span className="md:hidden pl-2 pr-0.5 text-[10px] font-extrabold tracking-wider text-on-surface-variant uppercase">
+            <span className="md:hidden pl-2 pr-0.5 text-[10px] font-extrabold tracking-wider text-gold-soft uppercase">
               DEMO
             </span>
-            <span className="hidden md:inline pl-2 text-[10px] font-extrabold tracking-wider text-on-surface-variant uppercase">
+            <span className="hidden md:inline pl-2 text-[10px] font-extrabold tracking-wider text-gold-soft uppercase">
               DEMO SWITCH:
             </span>
             <button
               type="button"
               onClick={() => setView("retailer")}
-              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer tactile-press ${
                 view === "retailer"
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface-variant"
+                  ? "bg-vault-ink text-vault-deep shadow-xs"
+                  : "text-vault-muted hover:text-vault-ink"
               }`}
             >
               <Store className="w-3.5 h-3.5" />
@@ -143,10 +143,10 @@ export default function BakiBoiApp() {
             <button
               type="button"
               onClick={() => setView("consumer")}
-              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+              className={`min-h-[44px] px-3 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer tactile-press ${
                 view === "consumer"
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface-variant"
+                  ? "bg-vault-ink text-vault-deep shadow-xs"
+                  : "text-vault-muted hover:text-vault-ink"
               }`}
             >
               <User className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export default function BakiBoiApp() {
 
           {/* Right Controls: Language + Verify Chain + Account */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <LanguageToggle compact />
+            <LanguageToggle compact variant="dark" />
             <button
               type="button"
               aria-label={tamperSimulatedTxId ? "Tamper alert — Verify chain" : "Verify chain"}
@@ -165,10 +165,10 @@ export default function BakiBoiApp() {
                 setView("retailer");
                 setRetailerTab("khata");
               }}
-              className={`min-h-[44px] min-w-[44px] px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`min-h-[44px] min-w-[44px] px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer tactile-press ${
                 tamperSimulatedTxId
                   ? "bg-error text-on-primary"
-                  : "bg-success-container text-primary border border-primary/30"
+                  : "bg-vault-mid text-gold-soft border border-gold-accent/40 hover:bg-primary"
               }`}
             >
               {tamperSimulatedTxId ? (
@@ -191,9 +191,9 @@ export default function BakiBoiApp() {
               aria-label="Account"
               title="Account"
               onClick={() => setAuthOpen(true)}
-              className="min-h-[44px] min-w-[44px] rounded-lg border border-outline bg-surface-lowest hover:bg-surface-low flex items-center justify-center cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-lg border border-vault-border bg-vault-mid hover:bg-primary flex items-center justify-center cursor-pointer tactile-press"
             >
-              <UserCircle2 className="w-5 h-5 text-on-surface" />
+              <UserCircle2 className="w-5 h-5 text-vault-ink" />
             </button>
           </div>
         </div>

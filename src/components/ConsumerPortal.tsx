@@ -155,29 +155,34 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
         </select>
       </div>
 
-      {/* Hero Balance Card — Strictly separates Confirmed vs Pending */}
-      <div className="bg-surface-lowest border border-outline-variant rounded-xl p-5 shadow-xs space-y-3 fintech-card">
+      {/* Hero Metallic Emerald Wallet Card — Strictly separates Confirmed vs Pending */}
+      <div className="bank-card-surface text-vault-ink border border-vault-border rounded-2xl p-6 space-y-4 fintech-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="bn-text text-sm font-semibold text-on-surface-variant">
-            {t("মোট নিশ্চিত বাকি (Confirmed Due)", "Total Confirmed Due")}
-          </p>
-          <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold">
+          <div>
+            <p className="font-mono text-[10px] font-bold tracking-widest uppercase text-gold-soft">
+              BAKIBOI TWO-PARTY PASS
+            </p>
+            <p className="bn-text text-sm font-semibold text-vault-muted mt-0.5">
+              {t("মোট নিশ্চিত বাকি (Confirmed Due)", "Total Confirmed Due")}
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-vault-mid border border-vault-border text-vault-ink text-xs font-bold bn-text">
             {totalSettled} {t("নিষ্পত্তিকৃত বিল", "Settled Bills")}
           </span>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-3">
-          <p className="taka text-3xl sm:text-4xl font-extrabold text-on-surface">
+          <p className="taka text-3xl sm:text-4xl font-extrabold text-vault-ink tracking-tight">
             {formatTaka(confirmedBakiPaisa)}
           </p>
           {pendingBakiPaisa > 0 && (
-            <span className="px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/40 text-xs sm:text-sm font-bold taka">
+            <span className="px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/50 text-xs sm:text-sm font-bold taka">
               + {formatTaka(pendingBakiPaisa)} {t("অপেক্ষমাণ", "Pending")}
             </span>
           )}
         </div>
 
-        <p className="bn-text text-xs text-on-surface-variant">
+        <p className="bn-text text-xs text-vault-muted/90 pt-1 border-t border-vault-border/70">
           {t(
             "অপেক্ষমাণ (Pending) বিল আপনি ✅ ঠিক আছে না বলা পর্যন্ত নিশ্চিত বাকিতে যোগ হয় না।",
             "Pending bills are never added to Confirmed Due until you tap Confirm."

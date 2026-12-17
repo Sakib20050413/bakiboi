@@ -995,15 +995,18 @@ export function RetailerDashboard({
 
           {/* Desktop Right Sidebar ONLY — Never crammed onto Mobile Quick Bill! */}
           <aside className="hidden lg:block lg:col-span-4 space-y-4">
-            <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-1">
-              <p className="text-xs font-semibold text-on-surface-variant">
-                Confirmed Baki (নিশ্চিত বকেয়া)
+            <div className="bank-card-surface text-vault-ink border border-vault-border rounded-2xl p-5 space-y-1.5 fintech-card">
+              <p className="font-mono text-[10px] font-bold tracking-widest uppercase text-gold-soft">
+                VERIFIED LEDGER TOTAL
               </p>
-              <p className="taka text-2xl font-extrabold text-on-surface">
+              <p className="bn-text text-xs font-semibold text-vault-muted">
+                {t("নিশ্চিত বকেয়া (Confirmed Baki)", "Confirmed Baki Due")}
+              </p>
+              <p className="taka text-3xl font-extrabold text-vault-ink tracking-tight">
                 {formatTaka(allSummary.confirmedBakiPaisa)}
               </p>
               {allSummary.pendingBakiPaisa > 0 && (
-                <p className="text-xs font-bold text-on-warning-container taka">
+                <p className="inline-block px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-xs font-bold taka mt-1">
                   + {formatTaka(allSummary.pendingBakiPaisa)} Pending Consent
                 </p>
               )}
@@ -1823,9 +1826,9 @@ export function RetailerDashboard({
         </div>
       )}
 
-      {/* Mobile Sticky Bottom Navigation (Safe-Area Inset Included!) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-lowest border-t border-outline-variant safe-bottom no-print">
-        <div className="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      {/* Mobile Sticky Bottom Dock (Deep Vault Theme + Safe-Area Inset!) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-vault-deep/95 backdrop-blur-md border-t border-vault-border safe-bottom no-print shadow-xl">
+        <div className="grid grid-cols-4 gap-1.5 px-2.5 pt-2">
           {(
             [
               { id: "quick_bill", label: t("কুইক বিল", "Quick Bill"), icon: Camera },
@@ -1838,14 +1841,14 @@ export function RetailerDashboard({
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              className={`min-h-[48px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+              className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer tactile-press ${
                 activeTab === tab.id
-                  ? "bg-primary-container text-primary"
-                  : "text-on-surface-variant"
+                  ? "bg-vault-ink text-vault-deep shadow-xs"
+                  : "text-vault-muted hover:text-vault-ink"
               }`}
             >
               <tab.icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <span className="bn-text">{tab.label}</span>
             </button>
           ))}
         </div>
