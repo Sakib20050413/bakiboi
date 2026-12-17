@@ -33,11 +33,14 @@ export function LandingView({
             <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div className="truncate">
-              <p className="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
-                BakiBoi <span className="bn-text font-bold text-primary">(বাকিবই)</span>
+            <div className="min-w-0">
+              <p className="font-extrabold text-base sm:text-lg tracking-tight leading-tight truncate">
+                BakiBoi{" "}
+                <span className="hidden sm:inline bn-text font-bold text-primary">
+                  (বাকিবই)
+                </span>
               </p>
-              <p className="text-[11px] text-on-surface-variant font-medium">
+              <p className="hidden sm:block text-[11px] text-on-surface-variant font-medium truncate">
                 DokanLens AI • SMEChain Edition
               </p>
             </div>
