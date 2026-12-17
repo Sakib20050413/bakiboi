@@ -12,6 +12,7 @@ import {
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { LanguageToggle, useLang } from "@/lib/i18n";
 import { LandingView } from "@/components/LandingView";
+import { KhataCover } from "@/components/KhataCover";
 import {
   RetailerDashboard,
   type RetailerTab,
@@ -25,6 +26,15 @@ type ViewMode = "landing" | "retailer" | "consumer";
 export default function BakiBoiApp() {
   const { t } = useLang();
   const [view, setView] = useState<ViewMode>("landing");
+  // Red khata cover intro: shown once per browser session
+  const [coverShut, setCoverShut] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("bakiboi-cover-opened") !== "1") setCoverShut(true);
+  }, []);
+  const openCover = useCallback(() => {
+    sessionStorage.setItem("bakiboi-cover-opened", "1");
+    setCoverShut(false);
+  }, []);
   const [retailerTab, setRetailerTab] = useState<RetailerTab>("quick_bill");
   const [ledgerData, setLedgerData] = useState<LedgerApiPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,11 +78,14 @@ export default function BakiBoiApp() {
 
   if (view === "landing") {
     return (
-      <LandingView
-        verifiedBlockCount={verifiedBlockCount}
-        onOpenRetailer={() => setView("retailer")}
-        onOpenConsumer={() => setView("consumer")}
-      />
+      <>
+        <LandingView
+          verifiedBlockCount={verifiedBlockCount}
+          onOpenRetailer={() => setView("retailer")}
+          onOpenConsumer={() => setView("consumer")}
+        />
+        {coverShut && <KhataCover onOpened={openCover} />}
+      </>
     );
   }
 
@@ -92,7 +105,8 @@ export default function BakiBoiApp() {
               <BakiBoiMark className="w-10 h-10 rounded-xl shadow-xs ring-1 ring-vault-muted/25" />
             </button>
             <div className="min-w-0">
-              <p className="bn-text font-extrabold text-sm sm:text-base text-vault-ink truncate">
+              <p className="khata-wordmark text-xl leading-none text-vault-ink">বাকিবই</p>
+              <p className="bn-text font-bold text-[13px] sm:text-sm text-vault-muted truncate">
                 {view === "retailer"
                   ? t("রহিম স্টোর, কুমিল্লা", "Rahim Store, Cumilla")
                   : t("করিম মিয়া • কাস্টমার", "Karim Mia • Customer")}

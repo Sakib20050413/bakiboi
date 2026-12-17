@@ -15,8 +15,7 @@ import {
   Check,
   X,
   RotateCcw,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { SMEChain3DCanvas } from "@/components/SMEChain3DCanvas";
 import { LanguageToggle, useLang } from "@/lib/i18n";
@@ -70,26 +69,11 @@ export function LandingView({
           <div className="flex items-center gap-2 min-w-0">
             <BakiBoiMark className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 shadow-sm rounded-xl ring-1 ring-vault-muted/25" />
             <div className="min-w-0">
-              <p className="font-extrabold text-sm sm:text-lg tracking-tight leading-tight truncate text-vault-ink">
-                {lang === "bn" ? (
-                  <>
-                    <span className="sm:hidden">BakiBoi</span>
-                    <span className="hidden sm:inline">
-                      BakiBoi{" "}
-                      <span className="bn-text font-bold text-gold-soft">(বাকিবই)</span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    BakiBoi{" "}
-                    <span className="hidden sm:inline font-bold text-gold-soft">
-                      SMEChain
-                    </span>
-                  </>
-                )}
+              <p className="khata-wordmark text-2xl sm:text-[28px] leading-none text-vault-ink whitespace-nowrap">
+                বাকিবই
               </p>
-              <p className="hidden sm:block text-[11px] text-vault-muted/85 font-medium truncate">
-                DokanLens AI • SMEChain Edition
+              <p className="hidden sm:block text-[11px] text-vault-muted/90 font-medium truncate">
+                BakiBoi • {t("দোকানের সব বাকি এক খাতায়", "Every shop's baki in one khata")}
               </p>
             </div>
           </div>
@@ -116,7 +100,7 @@ export function LandingView({
             <button
               type="button"
               onClick={onOpenConsumer}
-              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg border border-vault-border bg-vault-mid hover:bg-primary text-vault-ink text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tactile-press"
+              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg border border-vault-border bg-vault-mid hover:bg-khata-deep text-vault-ink text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer tactile-press"
             >
               <User className="w-4 h-4 text-gold-soft shrink-0" />
               <span className="hidden sm:inline bn-text">
@@ -127,7 +111,7 @@ export function LandingView({
             <button
               type="button"
               onClick={onOpenRetailer}
-              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg bg-vault-ink hover:bg-primary-container text-vault-deep text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer tactile-press shadow-xs"
+              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer tactile-press shadow-xs"
             >
               <Store className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline bn-text">
@@ -145,13 +129,14 @@ export function LandingView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-8 items-center">
             {/* Left High-Contrast Editorial Column */}
             <div className="lg:col-span-6 space-y-5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-vault-mid border border-gold-accent/40 text-gold-soft text-xs font-bold tracking-wide bn-text">
-                <Sparkles className="w-3.5 h-3.5 text-gold-accent" />
-                {t(
-                  "বাংলাদেশের মুদি দোকানের জন্য তৈরি",
-                  "Built for Bangladeshi Mudir Dokan Commerce"
-                )}
-              </span>
+              <div className="inline-block bg-white p-1.5 rounded-[4px] shadow-[0_14px_30px_-16px_rgba(42,14,18,0.7)]">
+                <div className="border-2 border-khata rounded-[2px] px-4 py-2 flex items-baseline gap-3">
+                  <span className="khata-wordmark text-khata text-[30px] leading-none">বাকিবই</span>
+                  <span className="bn-text text-on-surface text-sm font-semibold">
+                    {t("মুদি দোকানের ডিজিটাল খাতা", "Digital khata for Mudir Dokan")}
+                  </span>
+                </div>
+              </div>
 
               <h1
                 className={`${
@@ -175,16 +160,16 @@ export function LandingView({
                 <button
                   type="button"
                   onClick={onOpenRetailer}
-                  className="min-h-[48px] px-6 rounded-xl bg-vault-ink hover:bg-primary-container text-vault-deep font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg tactile-press bn-text"
+                  className="min-h-[56px] px-7 rounded-[10px] bg-accent hover:bg-accent-hover text-on-accent font-extrabold text-base sm:text-lg inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg tactile-press bn-text"
                 >
                   <Store className="w-5 h-5" />
-                  <span>{t("দোকানদার ডেমো খুলুন", "Open Retailer Demo")}</span>
+                  <span>{t("খাতা খুলুন (দোকানদার)", "Open the Khata (Retailer)")}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={onOpenConsumer}
-                  className="min-h-[48px] px-6 rounded-xl vault-glass-card hover:bg-vault-mid text-vault-ink font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer tactile-press bn-text"
+                  className="min-h-[56px] px-6 rounded-[10px] border-2 border-white/80 hover:bg-white/10 text-vault-ink font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer tactile-press bn-text"
                 >
                   <User className="w-5 h-5 text-gold-soft" />
                   <span>{t("ক্রেতা পোর্টাল দেখুন", "Try Customer Portal")}</span>
@@ -386,7 +371,7 @@ export function LandingView({
                         onClick={() => setHeroTampered((prev) => !prev)}
                         className={`min-h-[44px] w-full px-3 rounded-lg text-[13px] font-bold bn-text inline-flex items-center justify-center gap-1.5 cursor-pointer tactile-press ${
                           heroTampered
-                            ? "bg-primary hover:bg-primary-hover text-on-primary"
+                            ? "bg-accent hover:bg-accent-hover text-on-accent"
                             : "bg-vault-deep hover:bg-vault-mid text-vault-ink"
                         }`}
                       >

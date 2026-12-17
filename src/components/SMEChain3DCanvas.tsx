@@ -162,12 +162,12 @@ export function SMEChain3DCanvas({
       );
       if (isTampered) {
         bgGrad.addColorStop(0, "rgba(220, 38, 38, 0.22)");
-        bgGrad.addColorStop(0.55, "rgba(6, 95, 70, 0.10)");
-        bgGrad.addColorStop(1, "rgba(4, 38, 30, 0)");
+        bgGrad.addColorStop(0.55, "rgba(11, 95, 115, 0.10)");
+        bgGrad.addColorStop(1, "rgba(42, 14, 18, 0)");
       } else {
-        bgGrad.addColorStop(0, "rgba(52, 211, 153, 0.18)");
-        bgGrad.addColorStop(0.55, "rgba(6, 95, 70, 0.08)");
-        bgGrad.addColorStop(1, "rgba(4, 38, 30, 0)");
+        bgGrad.addColorStop(0, "rgba(62, 157, 179, 0.18)");
+        bgGrad.addColorStop(0.55, "rgba(11, 95, 115, 0.08)");
+        bgGrad.addColorStop(1, "rgba(42, 14, 18, 0)");
       }
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
@@ -185,7 +185,7 @@ export function SMEChain3DCanvas({
         ctx.arc(proj.x, proj.y, pt.r * proj.scale, 0, Math.PI * 2);
         ctx.fillStyle = pt.gold
           ? `rgba(251, 191, 36, ${0.32 * proj.scale})`
-          : `rgba(110, 231, 183, ${0.3 * proj.scale})`;
+          : `rgba(164, 214, 226, ${0.3 * proj.scale})`;
         ctx.fill();
       }
 
@@ -246,8 +246,8 @@ export function SMEChain3DCanvas({
           ctx.stroke();
         } else {
           const lineGrad = ctx.createLinearGradient(a.proj.x, a.proj.y, b.proj.x, b.proj.y);
-          lineGrad.addColorStop(0, "rgba(52, 211, 153, 0.35)");
-          lineGrad.addColorStop(0.5, "rgba(167, 243, 208, 0.85)");
+          lineGrad.addColorStop(0, "rgba(62, 157, 179, 0.35)");
+          lineGrad.addColorStop(0.5, "rgba(164, 214, 226, 0.85)");
           lineGrad.addColorStop(1, "rgba(251, 191, 36, 0.55)");
           ctx.strokeStyle = lineGrad;
           ctx.lineWidth = 2;
@@ -317,16 +317,16 @@ export function SMEChain3DCanvas({
             ctx.strokeStyle = "rgba(252, 165, 165, 0.95)";
           } else if (blk.isHead) {
             ctx.fillStyle =
-              fIdx % 2 === 0 ? "rgba(16, 185, 129, 0.38)" : "rgba(6, 95, 70, 0.62)";
+              fIdx % 2 === 0 ? "rgba(62, 157, 179, 0.38)" : "rgba(11, 95, 115, 0.62)";
             ctx.strokeStyle = "rgba(253, 230, 138, 0.92)";
           } else if (blk.idx === 0) {
             ctx.fillStyle =
-              fIdx % 2 === 0 ? "rgba(245, 158, 11, 0.25)" : "rgba(6, 95, 70, 0.55)";
+              fIdx % 2 === 0 ? "rgba(245, 158, 11, 0.25)" : "rgba(11, 95, 115, 0.55)";
             ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
           } else {
             ctx.fillStyle =
-              fIdx % 2 === 0 ? "rgba(52, 211, 153, 0.22)" : "rgba(6, 78, 59, 0.52)";
-            ctx.strokeStyle = "rgba(110, 231, 183, 0.78)";
+              fIdx % 2 === 0 ? "rgba(62, 157, 179, 0.22)" : "rgba(8, 75, 91, 0.52)";
+            ctx.strokeStyle = "rgba(164, 214, 226, 0.78)";
           }
           ctx.lineWidth = blk.isHead ? 1.5 : 1.1;
           ctx.fill();
@@ -354,7 +354,7 @@ export function SMEChain3DCanvas({
           ? "#FCA5A5"
           : blk.isHead
           ? "#FDE68A"
-          : "rgba(236, 253, 245, 0.88)";
+          : "rgba(255, 244, 230, 0.88)";
         ctx.fillText(blk.label, blk.proj.x, blk.proj.y + size * blk.proj.scale + 16);
       }
 
@@ -375,8 +375,8 @@ export function SMEChain3DCanvas({
     <div
       className={`relative rounded-2xl border overflow-hidden select-none ${
         tampered
-          ? "border-error/60 bg-vault-deep"
-          : "border-vault-border bg-vault-deep/80"
+          ? "border-error/60 bg-[#2A0E12]"
+          : "border-vault-border bg-[#2A0E12]"
       } ${className}`}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();

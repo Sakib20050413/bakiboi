@@ -305,7 +305,7 @@ export function AuthModal({
                 onClick={() => setRole("retailer")}
                 className={`min-h-[44px] rounded-md text-xs sm:text-sm font-bold bn-text flex items-center justify-center gap-1.5 cursor-pointer ${
                   role === "retailer"
-                    ? "bg-primary text-on-primary"
+                    ? "bg-accent text-on-accent"
                     : "text-on-surface-variant"
                 }`}
               >
@@ -317,7 +317,7 @@ export function AuthModal({
                 onClick={() => setRole("consumer")}
                 className={`min-h-[44px] rounded-md text-xs sm:text-sm font-bold bn-text flex items-center justify-center gap-1.5 cursor-pointer ${
                   role === "consumer"
-                    ? "bg-primary text-on-primary"
+                    ? "bg-accent text-on-accent"
                     : "text-on-surface-variant"
                 }`}
               >
@@ -373,7 +373,7 @@ export function AuthModal({
 
             <button
               type="submit"
-              className="min-h-[48px] w-full rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-bold bn-text text-sm cursor-pointer"
+              className="min-h-[48px] w-full rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-bold bn-text text-sm cursor-pointer"
             >
               লগইন করুন (Sign In)
             </button>

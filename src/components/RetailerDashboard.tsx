@@ -631,7 +631,7 @@ export function RetailerDashboard({
             onClick={() => onTabChange(tab.id)}
             className={`min-h-[44px] px-4 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
               activeTab === tab.id
-                ? "bg-primary text-on-primary"
+                ? "bg-accent text-on-accent"
                 : "bg-surface-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-low"
             }`}
           >
@@ -663,7 +663,7 @@ export function RetailerDashboard({
                   onClick={() => fileInputRef.current?.click()}
                   className="min-h-[76px] w-full rounded-lg bg-primary-container hover:bg-primary/15 text-on-primary-container p-3 flex items-center gap-3 text-left cursor-pointer"
                 >
-                  <div className="w-11 h-11 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-accent text-on-accent flex items-center justify-center shrink-0">
                     <Camera className="w-5 h-5" />
                   </div>
                   <div>
@@ -701,7 +701,7 @@ export function RetailerDashboard({
                     className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
                       isRecording
                         ? "bg-on-primary text-error"
-                        : "bg-primary text-on-primary"
+                        : "bg-accent text-on-accent"
                     }`}
                   >
                     {isRecording ? (
@@ -777,7 +777,7 @@ export function RetailerDashboard({
                   type="button"
                   disabled={!voiceTranscript.trim() || Boolean(aiLoading)}
                   onClick={() => submitVoiceToApi({ transcriptText: voiceTranscript })}
-                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed text-[13px] font-bold bn-text cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-lg bg-accent hover:bg-accent-hover text-on-accent disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed text-[13px] font-bold bn-text cursor-pointer"
                 >
                   {t("AI দিয়ে বিল বানান", "Build Bill with AI")}
                 </button>
@@ -978,7 +978,7 @@ export function RetailerDashboard({
                 type="button"
                 disabled={draftItems.length === 0 || Boolean(draftMathError) || savingBill}
                 onClick={handleSaveAndSendBill}
-                className="min-h-[48px] w-full rounded-lg bg-primary hover:bg-primary-hover text-on-primary disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed font-bold bn-text text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                className="min-h-[48px] w-full rounded-lg bg-accent hover:bg-accent-hover text-on-accent disabled:bg-surface-container disabled:hover:bg-surface-container disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed font-bold bn-text text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>
@@ -1098,7 +1098,7 @@ export function RetailerDashboard({
                   type="button"
                   disabled={tamperLoading}
                   onClick={handleRestoreCleanChain}
-                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-60 text-on-primary text-xs sm:text-sm font-bold bn-text inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-on-accent text-xs sm:text-sm font-bold bn-text inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{tamperLoading ? "যাচাই হচ্ছে..." : "Restore Clean Chain"}</span>
@@ -1186,7 +1186,7 @@ export function RetailerDashboard({
                   onClick={() => setKhataFilter(f.id)}
                   className={`min-h-[44px] px-3 rounded-full text-xs font-bold cursor-pointer ${
                     khataFilter === f.id
-                      ? "bg-primary text-on-primary"
+                      ? "bg-accent text-on-accent"
                       : "bg-surface-lowest border border-outline text-on-surface"
                   }`}
                 >
@@ -1457,7 +1457,7 @@ export function RetailerDashboard({
                 type="button"
                 disabled={bkashLoading || !bkashSms.trim()}
                 onClick={handleRunBkashSms}
-                className="min-h-[48px] flex-1 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-50 text-on-primary font-bold bn-text text-sm cursor-pointer"
+                className="min-h-[48px] flex-1 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent font-bold bn-text text-sm cursor-pointer"
               >
                 {bkashLoading ? "যাচাই হচ্ছে..." : "SMS যাচাই করুন"}
               </button>
@@ -1546,7 +1546,7 @@ export function RetailerDashboard({
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[48px] px-5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-[48px] px-5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Print / Save A4 CMSME PDF</span>
@@ -1727,7 +1727,7 @@ export function RetailerDashboard({
             <button
               type="button"
               onClick={() => setCreatedQr(null)}
-              className="min-h-[44px] w-full rounded-lg bg-primary text-on-primary font-bold text-sm cursor-pointer"
+              className="min-h-[44px] w-full rounded-lg bg-accent text-on-accent font-bold text-sm cursor-pointer"
             >
               বন্ধ করুন (Close)
             </button>
@@ -1762,7 +1762,7 @@ export function RetailerDashboard({
                   onClick={() => setTagadaTone(t.id)}
                   className={`min-h-[44px] rounded-lg text-xs font-bold bn-text cursor-pointer ${
                     tagadaTone === t.id
-                      ? "bg-primary text-on-primary"
+                      ? "bg-accent text-on-accent"
                       : "bg-surface-low border border-outline text-on-surface"
                   }`}
                 >
@@ -1806,7 +1806,7 @@ export function RetailerDashboard({
                       href={`https://wa.me/?text=${encodeURIComponent(msg)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="min-h-[44px] rounded-lg bg-primary text-on-primary font-bold text-xs inline-flex items-center justify-center gap-1.5"
+                      className="min-h-[44px] rounded-lg bg-accent text-on-accent font-bold text-xs inline-flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-4 h-4" /> WhatsApp
                     </a>

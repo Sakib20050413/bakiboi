@@ -129,7 +129,7 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
       <div className="w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-accent text-on-accent flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -188,7 +188,7 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
               </div>
 
               {tx.status === "DUAL_VERIFIED" ? (
-                <span className="px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-semibold inline-flex items-center gap-1 shrink-0">
+                <span className="px-3 py-1 rounded-full bg-accent text-on-accent text-xs font-semibold inline-flex items-center gap-1 shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5" /> Dual-Verified
                 </span>
               ) : tx.status === "DISPUTED" ? (
@@ -250,7 +250,7 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
                     type="button"
                     disabled={submitting}
                     onClick={handleConfirm}
-                    className="min-h-[48px] px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-60 text-on-primary font-bold bn-text text-sm flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-[48px] px-4 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-on-accent font-bold bn-text text-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <CheckCircle2 className="w-5 h-5" />
                     <span>{submitting ? "সেভ হচ্ছে..." : "✅ ঠিক আছে"}</span>

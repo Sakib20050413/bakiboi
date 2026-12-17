@@ -148,7 +148,7 @@ export function LanguageToggle({
           lang === "bn"
             ? isDark
               ? "bg-vault-ink text-vault-deep shadow-xs"
-              : "bg-primary text-on-primary shadow-xs"
+              : "bg-accent text-on-accent shadow-xs"
             : isDark
             ? "text-vault-muted hover:text-vault-ink"
             : "text-on-surface-variant hover:text-on-surface"
@@ -164,7 +164,7 @@ export function LanguageToggle({
           lang === "en"
             ? isDark
               ? "bg-vault-ink text-vault-deep shadow-xs"
-              : "bg-primary text-on-primary shadow-xs"
+              : "bg-accent text-on-accent shadow-xs"
             : isDark
             ? "text-vault-muted hover:text-vault-ink"
             : "text-on-surface-variant hover:text-on-surface"

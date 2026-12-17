@@ -1,16 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Plus_Jakarta_Sans,
+  Anek_Bangla,
+  Galada,
   Noto_Sans_Bengali,
   Spline_Sans_Mono,
 } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const anekBangla = Anek_Bangla({
+  subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-anek-bangla",
+  display: "swap",
+});
+
+const galada = Galada({
+  subsets: ["bengali", "latin"],
+  weight: "400",
+  variable: "--font-galada",
   display: "swap",
 });
 
@@ -38,7 +46,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#065F46",
+  themeColor: "#B5172B",
 };
 
 export default function RootLayout({
@@ -49,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="bn"
-      className={`${plusJakarta.variable} ${notoBengali.variable} ${splineMono.variable}`}
+      className={`${anekBangla.variable} ${galada.variable} ${notoBengali.variable} ${splineMono.variable}`}
     >
       <body className="min-h-screen bg-surface text-on-surface font-sans antialiased selection:bg-primary-container selection:text-on-primary-container">
         <LanguageProvider>{children}</LanguageProvider>

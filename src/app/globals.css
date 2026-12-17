@@ -1,26 +1,38 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Semantic Color Tokens — Warm Paper Ledger meets Emerald Trust (WCAG 2.2 AA) */
-  --color-surface: #FAF8F5;
+  /* "Lal Khata" theme (from Claude UI design): red khata cover chrome,
+     saffron action buttons, teal = জমা / verified, ink-brown text. WCAG 2.2 AA. */
+  --color-surface: #FFFDFB;
   --color-surface-lowest: #FFFFFF;
-  --color-surface-low: #F4F1EA;
-  --color-surface-container: #ECE8DF;
-  --color-surface-high: #E4DFD4;
+  --color-surface-low: #F7F1F2;
+  --color-surface-container: #FDF3F4;
+  --color-surface-high: #EADFE1;
 
-  --color-primary: #065F46;
-  --color-primary-hover: #054E3A;
+  /* Verified / জমা / trust = deep teal (distinct from tamper red) */
+  --color-primary: #0B5F73;
+  --color-primary-hover: #084B5B;
   --color-on-primary: #FFFFFF;
-  --color-primary-container: #D9F8E8;
-  --color-on-primary-container: #065F46;
+  --color-primary-container: #E6F2F5;
+  --color-on-primary-container: #0B5F73;
 
-  --color-on-surface: #0F172A;
-  --color-on-surface-variant: #475569;
+  /* Primary actions = saffron button with ink text (>=8:1) */
+  --color-accent: #F6A81C;
+  --color-accent-hover: #E2950C;
+  --color-on-accent: #2A0E12;
+
+  /* Khata cover brand red */
+  --color-khata: #B5172B;
+  --color-khata-deep: #8C0E20;
+  --color-khata-soft: #FBE9EB;
+
+  --color-on-surface: #2A0E12;
+  --color-on-surface-variant: #6B5559;
 
   /* Mandatory >=3:1 border for interactive inputs & controls */
-  --color-outline: #64748B;
+  --color-outline: #9C868A;
   /* Purely decorative 1px card hairlines */
-  --color-outline-variant: #E5E7EB;
+  --color-outline-variant: #EADFE1;
 
   --color-error: #DC2626;
   --color-error-container: #FEF2F2;
@@ -31,27 +43,92 @@
   /* Mandatory >=5.2:1 amber text contrast */
   --color-on-warning-container: #92400E;
 
-  --color-success-container: #ECFDF5;
+  --color-success-container: #E6F2F5;
 
-  /* Deep Forest Emerald Vault Tokens (Private-Bank Authority — ZERO Purple/Neon Slop) */
-  --color-vault-deep: #04261E;
-  --color-vault-mid: #063D30;
-  --color-vault-border: #115E49;
-  --color-vault-ink: #ECFDF5;
-  --color-vault-muted: #A7F3D0;
-  --color-gold-accent: #F59E0B;
-  --color-gold-soft: #FEF3C7;
+  /* "Vault" tokens now render the red khata cover (header, hero, wallet card) */
+  --color-vault-deep: #8C0E20;
+  --color-vault-mid: #A0142A;
+  --color-vault-border: #C9404F;
+  --color-vault-ink: #FFFFFF;
+  --color-vault-muted: #FFE3E5;
+  --color-gold-accent: #F6A81C;
+  --color-gold-soft: #FFE9B8;
 
-  /* Typography */
-  --font-sans: var(--font-plus-jakarta), var(--font-noto-bengali), system-ui, sans-serif;
-  --font-bn: var(--font-noto-bengali), var(--font-plus-jakarta), system-ui, sans-serif;
+  /* Typography: Anek Bangla for UI (Bangla + Latin), Galada for the বাকিবই wordmark */
+  --font-sans: var(--font-anek-bangla), var(--font-noto-bengali), system-ui, sans-serif;
+  --font-bn: var(--font-anek-bangla), var(--font-noto-bengali), system-ui, sans-serif;
+  --font-galada: var(--font-galada), var(--font-anek-bangla), cursive;
   --font-mono: var(--font-spline-mono), ui-monospace, monospace;
 }
 
 /* Bengali typography guardrail: >=13px, line-height >=1.55 so matra & kar never clip */
 .bn-text {
-  font-family: var(--font-noto-bengali), var(--font-plus-jakarta), sans-serif;
+  font-family: var(--font-anek-bangla), var(--font-noto-bengali), sans-serif;
   line-height: 1.58;
+}
+
+/* বাকিবই wordmark */
+.khata-wordmark {
+  font-family: var(--font-galada), var(--font-anek-bangla), cursive;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* "লেখা হলো" rubber stamp */
+@keyframes khata-stamp {
+  from {
+    transform: rotate(-7deg) scale(1.9);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-7deg) scale(1);
+    opacity: 1;
+  }
+}
+.khata-stamp {
+  display: inline-block;
+  padding: 5px;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  transform: rotate(-7deg);
+  animation: khata-stamp 0.38s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.khata-stamp > span {
+  display: block;
+  padding: 2px 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+/* Stitched khata spine (zigzag thread) for cover surfaces */
+.khata-spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  background-color: #8C0E20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='64' viewBox='0 0 28 64'%3E%3Cpath d='M22 0L6 32L22 64M6 0L22 32L6 64' fill='none' stroke='%23FFF4E6' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='32' r='2.5' fill='%235E0512'/%3E%3Ccircle cx='22' cy='32' r='2.5' fill='%235E0512'/%3E%3C/svg%3E");
+  background-size: 28px 64px;
+  border-right: 1px solid #6E0817;
+  pointer-events: none;
+}
+
+/* Dotted ledger field line (দোকান ........ ভাই ভাই স্টোর) */
+.khata-field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1.5px dotted #B5172B;
+  padding-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khata-stamp {
+    animation: none !important;
+  }
 }
 
 /* Tabular numerals on every Taka figure & count */
@@ -65,7 +142,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #065F46;
+  outline: 3px solid #0B5F73;
   outline-offset: 2px;
 }
 
@@ -73,7 +150,7 @@ textarea:focus-visible {
 .receipt-3d {
   box-shadow:
     0 24px 48px -18px rgba(15, 23, 42, 0.16),
-    0 8px 20px -6px rgba(6, 95, 70, 0.10),
+    0 8px 20px -6px rgba(181, 23, 43, 0.10),
     0 1px 0 0 #E5E7EB;
   position: relative;
   transform-style: preserve-3d;
@@ -106,44 +183,66 @@ textarea:focus-visible {
 /* Warm paper ledger subtle ruled grid backdrop (Stripe/Mercury editorial craft, zero neon slop) */
 .ledger-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(6, 95, 70, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(181, 23, 43, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 /* Deep Forest Emerald Architectural Hero Stage (Bangladesh Banknote & Private-Bank Craft) */
 .vault-stage {
-  background-color: #04261E;
+  /* Red khata cover with stitched spine, saffron coin glow */
+  position: relative;
+  background-color: #B5172B;
   background-image:
-    radial-gradient(ellipse 75% 60% at 72% 35%, rgba(16, 185, 129, 0.22), transparent 68%),
-    radial-gradient(ellipse 55% 45% at 15% 85%, rgba(245, 158, 11, 0.11), transparent 70%),
-    linear-gradient(to right, rgba(167, 243, 208, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 243, 208, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(ellipse 60% 55% at 78% 30%, rgba(246, 168, 28, 0.20), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 20% 90%, rgba(140, 14, 32, 0.55), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 244, 230, 0.035) 0px, rgba(255, 244, 230, 0.035) 1px, transparent 1px, transparent 6px);
+  padding-left: 28px;
+}
+.vault-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  background-color: #8C0E20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='64' viewBox='0 0 28 64'%3E%3Cpath d='M22 0L6 32L22 64M6 0L22 32L6 64' fill='none' stroke='%23FFF4E6' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='32' r='2.5' fill='%235E0512'/%3E%3Ccircle cx='22' cy='32' r='2.5' fill='%235E0512'/%3E%3C/svg%3E");
+  background-size: 28px 64px;
+  border-right: 1px solid #6E0817;
+  pointer-events: none;
 }
 
 .vault-glass-card {
-  background: rgba(6, 61, 48, 0.65);
-  border: 1px solid rgba(167, 243, 208, 0.16);
-  backdrop-filter: blur(12px);
+  background: rgba(140, 14, 32, 0.55);
+  border: 1px solid rgba(255, 227, 229, 0.22);
+  backdrop-filter: blur(8px);
 }
 
-/* Metallic Emerald Bank-Card Surface (Consumer Wallet & Retailer Command KPI) */
+/* Khata-cover wallet card (Consumer balance & Retailer KPI) */
 .bank-card-surface {
-  background-color: #04261E;
+  position: relative;
+  overflow: hidden;
+  padding-left: calc(1.5rem + 22px) !important;
+  background-color: #B5172B;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.28), transparent 48%),
-    radial-gradient(circle at 12% 92%, rgba(245, 158, 11, 0.16), transparent 52%),
-    repeating-linear-gradient(
-      -35deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px,
-      transparent 9px
-    );
+    radial-gradient(circle at 88% 18%, rgba(246, 168, 28, 0.26), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(255, 244, 230, 0.035) 0px, rgba(255, 244, 230, 0.035) 1px, transparent 1px, transparent 6px);
   box-shadow:
-    0 20px 42px -18px rgba(4, 38, 30, 0.55),
-    inset 0 1px 0 0 rgba(167, 243, 208, 0.18);
+    0 20px 42px -18px rgba(94, 5, 18, 0.55),
+    inset 0 1px 0 0 rgba(255, 227, 229, 0.18);
+}
+.bank-card-surface::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  background-color: #8C0E20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='48' viewBox='0 0 22 48'%3E%3Cpath d='M17 0L5 24L17 48M5 0L17 24L5 48' fill='none' stroke='%23FFF4E6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 22px 48px;
+  pointer-events: none;
 }
 
 /* Cryptographic receipt barcode accent */
@@ -240,7 +339,7 @@ textarea:focus-visible {
 .fintech-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12),
-              0 2px 6px -2px rgba(6, 95, 70, 0.06);
+              0 2px 6px -2px rgba(181, 23, 43, 0.06);
 }
 
 .tactile-press {

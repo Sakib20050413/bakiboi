@@ -290,7 +290,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleConfirm(tx)}
-                    className="min-h-[48px] px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-60 text-on-primary font-bold bn-text text-sm flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-[48px] px-4 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-on-accent font-bold bn-text text-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <CheckCircle2 className="w-5 h-5" />
                     <span>{isBusy ? "সেভ হচ্ছে..." : "✅ ঠিক আছে"}</span>
