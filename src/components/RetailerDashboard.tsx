@@ -25,6 +25,7 @@ import {
   RotateCcw,
   Sparkles,
   BarChart3,
+  HeartHandshake,
 } from "lucide-react";
 import { blobToGeminiAudio } from "@/lib/audio-wav";
 import {
@@ -45,8 +46,9 @@ import {
 import { DEMO_ACCOUNTS, DEMO_LEDGERS, DEMO_PRESETS } from "@/lib/demo-data";
 import type { BkashScreenResult } from "@/lib/bkash";
 import { useLang } from "@/lib/i18n";
+import { TrustRecoveryTab } from "@/components/TrustRecoveryTab";
 
-export type RetailerTab = "quick_bill" | "khata" | "bkash" | "pdf";
+export type RetailerTab = "quick_bill" | "khata" | "trust" | "bkash" | "pdf";
 
 interface RetailerDashboardProps {
   data: LedgerApiPayload;
@@ -629,6 +631,7 @@ export function RetailerDashboard({
           [
             { id: "quick_bill", label: t("কুইক বিল ও স্ক্যান", "Quick Bill & Capture"), icon: Camera },
             { id: "khata", label: t("কাস্টমার খাতা ও চেইন", "Customer Khata & SMEChain"), icon: BookOpen },
+            { id: "trust", label: t("ভরসা ও আদায়", "Trust & Recovery"), icon: HeartHandshake },
             { id: "bkash", label: t("সিমুলেটেড bKash যাচাই", "Simulated bKash Screener"), icon: Smartphone },
             { id: "pdf", label: t("CMSME ব্যাংক PDF", "CMSME Bank PDF"), icon: FileText },
           ] as const
@@ -648,6 +651,9 @@ export function RetailerDashboard({
           </button>
         ))}
       </div>
+
+      {/* ==================== TAB: TRUST SCORE & DUE RECOVERY ==================== */}
+      {activeTab === "trust" && <TrustRecoveryTab data={data} shopName={shopName} />}
 
       {/* ==================== TAB 1: QUICK BILL & CAPTURE ==================== */}
       {activeTab === "quick_bill" && (
@@ -1836,13 +1842,14 @@ export function RetailerDashboard({
 
       {/* Mobile Sticky Bottom Dock (Deep Vault Theme + Safe-Area Inset!) */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-vault-deep/95 backdrop-blur-md border-t border-vault-border safe-bottom no-print shadow-xl">
-        <div className="grid grid-cols-4 gap-1.5 px-2.5 pt-2">
+        <div className="grid grid-cols-5 gap-1 px-2 pt-2">
           {(
             [
               { id: "quick_bill", label: t("কুইক বিল", "Quick Bill"), icon: Camera },
               { id: "khata", label: t("খাতা", "Khata"), icon: BookOpen },
+              { id: "trust", label: t("আদায়", "Recovery"), icon: HeartHandshake },
               { id: "bkash", label: "bKash", icon: Smartphone },
-              { id: "pdf", label: t("ব্যাংক PDF", "Bank PDF"), icon: FileText },
+              { id: "pdf", label: t("PDF", "PDF"), icon: FileText },
             ] as const
           ).map((tab) => (
             <button

@@ -17,6 +17,10 @@ import {
   RotateCcw,
   LogIn,
   LogOut,
+  HeartHandshake,
+  BellRing,
+  QrCode,
+  UserRound,
   } from "lucide-react";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { LanguageToggle, useLang } from "@/lib/i18n";
@@ -97,6 +101,9 @@ export function LandingView({
           <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-vault-muted">
             <a href="#features" className="hover:text-vault-ink transition-colors bn-text">
               {t("সুবিধাসমূহ", "Capabilities")}
+            </a>
+            <a href="#recovery" className="hover:text-vault-ink transition-colors bn-text">
+              {t("আদায় ও পেমেন্ট", "Recovery & Pay")}
             </a>
             <a href="#how-it-works" className="hover:text-vault-ink transition-colors bn-text">
               {t("কেন দুই পক্ষ?", "Why Two-Party")}
@@ -585,6 +592,91 @@ export function LandingView({
                 PBKDF2 100k + 96-bit IV
               </span>
             </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Credit trust + due recovery + smart payment (new features) */}
+      <section id="recovery" className="bg-surface-lowest border-t border-outline-variant py-14 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-7">
+          <div className="max-w-2xl space-y-1.5">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-khata">
+              {t("বাকি দেওয়া থেকে আদায় পর্যন্ত", "FROM CREDIT TO COLLECTION")}
+            </p>
+            <h2 className="bn-text text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
+              {t("কাকে কত বাকি দেবেন, কীভাবে টাকা তুলবেন", "Who to trust, and how to get paid back")}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {(
+              [
+                {
+                  icon: HeartHandshake,
+                  tag: "CREDIT RISK • GEMINI",
+                  title: t("ভরসা স্কোর", "Trust score"),
+                  body: t(
+                    "কতবার বাকি নিয়েছেন, সময়মতো দিয়েছেন কিনা, কত দিন বাকি, আংশিক পরিশোধ: এসব মিলিয়ে ০–১০০ স্কোর আর নিরাপদ বাকির সীমা। ব্যাখ্যা লেখে Gemini।",
+                    "Credit count, on-time repayment, days outstanding and partial payments become a 0-100 score and a safe credit limit. Gemini explains it in Bangla."
+                  ),
+                  points: [t("সময়মতো জমা ৪০", "On-time 40"), t("নিয়মিত কেনাকাটা ৩০", "Regular 30"), t("সীমার মধ্যে ৩০", "Within limit 30")],
+                },
+                {
+                  icon: BellRing,
+                  tag: "DUE RECOVERY",
+                  title: t("অটো বাকি আদায়", "Automatic due recovery"),
+                  body: t(
+                    "দেরি করা কাস্টমার নিজে থেকে ধরা পড়ে \"আজকের কাজ\"-এ ওঠে। নরম, সোজা বা জরুরি সুরে SMS ও WhatsApp রিমাইন্ডার, নির্দিষ্ট দিন পরপর অটো-রিমাইন্ডার।",
+                    "Overdue customers are detected automatically. Soft, direct or urgent SMS/WhatsApp reminders, with repeating auto-reminders."
+                  ),
+                  points: ["SMS", "WhatsApp", t("ওভারডিউ ডিটেকশন", "Overdue detection")],
+                },
+                {
+                  icon: QrCode,
+                  tag: "SMART PAYMENT (DEMO)",
+                  title: t("QR ও লিংকে টাকা নেওয়া", "Pay by QR or link"),
+                  body: t(
+                    "প্রতি কাস্টমারের জন্য Dynamic QR ও পেমেন্ট লিংক। bKash, Nagad, Rocket বা ব্যাংক বেছে পরিশোধ, যাচাই, সাথে সাথে খাতা আপডেট আর ডিজিটাল রসিদ।",
+                    "Dynamic QR and payment link per customer. Pay via bKash, Nagad, Rocket or bank, verified, instant ledger update and a digital receipt."
+                  ),
+                  points: ["bKash", "Nagad", "Rocket", t("ব্যাংক", "Bank")],
+                },
+                {
+                  icon: UserRound,
+                  tag: "CUSTOMER PROFILE",
+                  title: t("কাস্টমার প্রোফাইল ও লোকাল ভল্ট", "Customer profile & local vault"),
+                  body: t(
+                    "মোট কেনাকাটা, মোট পরিশোধ, এখনকার বাকি আর পরিশোধের ধারাবাহিকতা এক জায়গায়। পুরো খাতার ব্যাকআপ AES-256-GCM এনক্রিপ্টেড লোকাল ভল্টে।",
+                    "Total purchase, total paid, outstanding due and payment reliability in one place. Full ledger backup in an AES-256-GCM encrypted local vault."
+                  ),
+                  points: [t("মোট কেনাকাটা", "Purchases"), t("পরিশোধ", "Paid"), "AES-256-GCM"],
+                },
+              ] as const
+            ).map((f) => (
+              <article
+                key={f.tag}
+                className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col gap-4 fintech-card"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-11 h-11 rounded-xl bg-khata text-white grid place-items-center shrink-0">
+                    <f.icon className="w-5 h-5" />
+                  </span>
+                  <span className="font-mono text-[10px] font-bold px-2 py-1 rounded-full bg-khata-soft text-khata text-right">
+                    {f.tag}
+                  </span>
+                </div>
+                <h3 className="bn-text text-lg font-extrabold text-on-surface">{f.title}</h3>
+                <p className="bn-text text-sm text-on-surface-variant flex-1">{f.body}</p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {f.points.map((pt) => (
+                    <li key={pt} className="bn-text text-xs font-bold px-2.5 py-1 rounded-full bg-surface-low text-on-surface">
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </div>
       </section>

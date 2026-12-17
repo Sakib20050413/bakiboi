@@ -21,6 +21,9 @@ import {
 } from "@/lib/client-utils";
 import { DEMO_ACCOUNTS } from "@/lib/demo-data";
 import { useLang } from "@/lib/i18n";
+import { useCustomerProfiles } from "@/lib/use-profiles";
+import { CustomerProfileCard } from "@/components/CustomerProfileCard";
+import { PayDuePanel } from "@/components/PayDuePanel";
 
 interface ConsumerPortalProps {
   data: LedgerApiPayload;
@@ -56,7 +59,11 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
   const disputedTxs = myTxs.filter((t) => t.status === "DISPUTED");
 
   const { confirmedBakiPaisa, pendingBakiPaisa } = computeBalanceSummary(myTxs);
-  const totalSettled = myLedgers.reduce((acc, l) => acc + l.settled_count, 0);
+  // Customer profile + ভরসা স্কোর per shop (verified bills + demo payments on this device)
+  const allProfiles = useCustomerProfiles(data);
+  const myEntries = allProfiles.filter((e) => e.ledger.consumer_id === activeConsumer?.id);
+  const outstandingPaisa = myEntries.reduce((s, e) => s + e.profile.outstandingPaisa, 0);
+  const paidSincePaisa = Math.max(0, confirmedBakiPaisa - outstandingPaisa);
 
   const retailerById = new Map(
     data.accounts.filter((a) => a.role === "retailer").map((a) => [a.id, a])
@@ -167,14 +174,19 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
             </p>
           </div>
           <span className="px-3 py-1 rounded-full bg-vault-mid border border-vault-border text-vault-ink text-xs font-bold bn-text">
-            {totalSettled} {t("নিষ্পত্তিকৃত বিল", "Settled Bills")}
+            {verifiedTxs.length} {t("নিশ্চিত বিল", "Verified Bills")}
           </span>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-3">
           <p className="taka text-3xl sm:text-4xl font-extrabold text-vault-ink tracking-tight">
-            {formatTaka(confirmedBakiPaisa)}
+            {formatTaka(outstandingPaisa)}
           </p>
+          {paidSincePaisa > 0 && (
+            <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs sm:text-sm font-bold taka bn-text">
+              {formatTaka(paidSincePaisa)} {t("জমা দিয়েছেন", "paid")}
+            </span>
+          )}
           {pendingBakiPaisa > 0 && (
             <span className="px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/50 text-xs sm:text-sm font-bold taka">
               + {formatTaka(pendingBakiPaisa)} {t("অপেক্ষমাণ", "Pending")}
@@ -333,6 +345,37 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
           })
         )}
       </section>
+
+      {/* Pay now (Smart Payment, demo gateway) + own trust profile */}
+      {myEntries.map((e) => {
+        const shop = e.retailer?.shop_name || e.retailer?.display_name || t("দোকান", "Shop");
+        return (
+          <div key={e.ledger.id} className="space-y-4">
+            {e.profile.outstandingPaisa > 0 && (
+              <div className="space-y-2">
+                <h2 className="bn-text font-bold text-base text-on-surface">
+                  {t(`${shop}-এ টাকা দিন`, `Pay ${shop}`)}
+                </h2>
+                <PayDuePanel
+                  ledgerId={e.ledger.id}
+                  shopName={shop}
+                  customerName={activeConsumer?.display_name || ""}
+                  duePaisa={e.profile.outstandingPaisa}
+                />
+              </div>
+            )}
+            <CustomerProfileCard
+              profile={e.profile}
+              name={t(`আমার ভরসা স্কোর • ${shop}`, `My trust score • ${shop}`)}
+              subtitle={t(
+                "সময়মতো জমা দিলে স্কোর বাড়ে, আর দোকানদার বেশি বাকি দিতে পারেন",
+                "Pay on time to raise your score and your credit limit"
+              )}
+              compact
+            />
+          </div>
+        );
+      })}
 
       {/* Disputed Transactions */}
       {disputedTxs.length > 0 && (
