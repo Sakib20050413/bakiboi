@@ -121,8 +121,8 @@ export function LandingView({
               </button>
             </div>
 
-            <p className="bn-text text-xs text-on-surface-variant pt-1">
-              • Server-Authenticated, Tamper-Evident HMAC-SHA256 Hash Chain • ছবি ও ভয়েস Google Gemini-তে process হয়
+            <p className="bn-text text-[13px] text-on-surface-variant pt-1">
+              প্রতিটি বিল দুই পক্ষের সম্মতিতে, Tamper-Evident চেইনে
             </p>
           </div>
 
@@ -273,7 +273,9 @@ export function LandingView({
           <p className="bn-text">
             <strong>Team Avengers (BCC-34)</strong> • GDG DevFest Hackathon by BAIUST Computer Club
           </p>
-          <p>Server-Authenticated HMAC-SHA256 • Integer Paisa Engine • Zero Generic Chatbot</p>
+          <p className="bn-text">
+            Server-Authenticated, Tamper-Evident HMAC-SHA256 • ছবি ও ভয়েস Google Gemini-তে process হয় • Zero Generic Chatbot
+          </p>
         </div>
       </footer>
     </div>
