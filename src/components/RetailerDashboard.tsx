@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Camera,
@@ -23,9 +23,10 @@ import {
   ChevronDown,
   ChevronUp,
   RotateCcw,
-  QrCode,
   Sparkles,
+  BarChart3,
 } from "lucide-react";
+import { blobToGeminiAudio } from "@/lib/audio-wav";
 import {
   formatTaka,
   takaToPaisa,
@@ -100,12 +101,22 @@ export function RetailerDashboard({
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
-  // Tab 2: Khata & Tagada state
+  // Tab 2: Khata, Real Server Tamper Audit & Insights state
   const [searchQuery, setSearchQuery] = useState("");
   const [khataFilter, setKhataFilter] = useState<
     "all" | "14d" | "30d" | "pending" | "disputed"
   >("all");
   const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
+  const [tamperLoading, setTamperLoading] = useState(false);
+  const [serverTamperProof, setServerTamperProof] = useState<{
+    txId: string;
+    originalBakiPaisa: number;
+    tamperedBakiPaisa: number;
+    storedServerHmac: string;
+    recomputedServerHmac: string;
+    reason: string;
+  } | null>(null);
+  const [activeInsight, setActiveInsight] = useState<string | null>(null);
   const [tagadaCustomer, setTagadaCustomer] = useState<{
     name: string;
     confirmedPaisa: number;
@@ -113,6 +124,18 @@ export function RetailerDashboard({
   } | null>(null);
   const [tagadaTone, setTagadaTone] = useState<"soft" | "normal" | "urgent">("soft");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Close open dialogs on Escape (WCAG 2.1.2)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (createdQr) setCreatedQr(null);
+        if (tagadaCustomer) setTagadaCustomer(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [createdQr, tagadaCustomer]);
 
   // Tab 3: Simulated bKash Screener state
   const [bkashSender, setBkashSender] = useState("");
@@ -210,21 +233,28 @@ export function RetailerDashboard({
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(audioChunksRef.current, { type: mimeType });
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          await submitVoiceToApi({
-            audioBase64: String(reader.result),
-            mimeType,
-          });
-        };
-        reader.readAsDataURL(blob);
+        const { audioBase64, mimeType: finalMime } = await blobToGeminiAudio(
+          blob,
+          mimeType
+        );
+        await submitVoiceToApi({
+          audioBase64,
+          mimeType: finalMime,
+        });
       };
       mediaRecorderRef.current = recorder;
       recorder.start();
       setIsRecording(true);
       setRecordSecs(0);
       recordTimerRef.current = setInterval(() => {
-        setRecordSecs((s) => s + 1);
+        setRecordSecs((s) => {
+          if (s + 1 >= 45) {
+            mediaRecorderRef.current?.stop();
+            setIsRecording(false);
+            if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+          }
+          return s + 1;
+        });
       }, 1000);
     } catch {
       setBillError(
@@ -369,6 +399,115 @@ export function RetailerDashboard({
       setBillError("সার্ভার সংযোগে সমস্যা — আবার চেষ্টা করুন");
     } finally {
       setSavingBill(false);
+    }
+  }
+
+  function updateDraftItemPrice(itemId: string, rawTaka: string) {
+    if (!rawTaka.trim()) return;
+    try {
+      const paisa = takaToPaisa(rawTaka);
+      setDraftItems((prev) =>
+        prev.map((it) =>
+          it.id === itemId
+            ? {
+                ...it,
+                unit_paisa: paisa,
+                line_paisa: paisa,
+                needsReview: false,
+                proof_note: it.proof_note?.includes("দোকানদার সংশোধিত")
+                  ? it.proof_note
+                  : `${it.proof_note || "AI"} • দোকানদার সংশোধিত`,
+              }
+            : it
+        )
+      );
+      setBillError(null);
+    } catch {
+      // ignore partial decimal typing until valid
+    }
+  }
+
+  async function handleRunServerTamperDemo(tx: TransactionRow) {
+    setTamperLoading(true);
+    try {
+      const alteredBaki = Math.max(200, Math.floor(Number(tx.baki_paisa) / 10));
+      const res = await fetch("/api/verify-chain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ledgerId: tx.ledger_id,
+          tamperTxId: tx.id,
+          tamperedBakiPaisa: alteredBaki,
+        }),
+      });
+      const json = await res.json();
+      if (json.ok && json.tamperProof) {
+        setServerTamperProof({
+          txId: tx.id,
+          originalBakiPaisa: Number(json.tamperProof.originalBakiPaisa),
+          tamperedBakiPaisa: Number(json.tamperProof.tamperedBakiPaisa),
+          storedServerHmac: json.tamperProof.storedServerHmac,
+          recomputedServerHmac: json.tamperProof.recomputedServerHmac,
+          reason: json.verification?.reason || "HMAC-SHA256 mismatch detected",
+        });
+        onToggleTamper(tx.id);
+      }
+    } finally {
+      setTamperLoading(false);
+    }
+  }
+
+  async function handleRestoreCleanChain() {
+    setTamperLoading(true);
+    try {
+      await fetch("/api/verify-chain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      setServerTamperProof(null);
+      onToggleTamper(null);
+      await onRefresh();
+    } finally {
+      setTamperLoading(false);
+    }
+  }
+
+  function runDeterministicInsight(kind: "top_due" | "summary") {
+    if (kind === "top_due") {
+      const sorted = [...data.ledgers].sort(
+        (a, b) => Number(b.confirmed_baki_paisa) - Number(a.confirmed_baki_paisa)
+      );
+      const top = sorted[0];
+      if (!top) {
+        setActiveInsight("কোনো খাতার তথ্য পাওয়া যায়নি।");
+        return;
+      }
+      const c = accountById.get(top.consumer_id);
+      setActiveInsight(
+        `সর্বোচ্চ নিশ্চিত বকেয়া: ${c?.display_name || "ক্রেতা"} — ${formatTaka(
+          Number(top.confirmed_baki_paisa)
+        )} (${top.overdue_days} দিন বকেয়া, ${top.head_seq}টি Dual-Verified ব্লক, Ledger #${top.id.slice(
+          -4
+        )})।`
+      );
+    } else {
+      const verifiedCount = data.transactions.filter(
+        (t) => t.status === "DUAL_VERIFIED"
+      ).length;
+      const pendingCount = data.transactions.filter(
+        (t) => t.status === "PENDING_CONFIRM"
+      ).length;
+      const disputedCount = data.transactions.filter(
+        (t) => t.status === "DISPUTED"
+      ).length;
+      setActiveInsight(
+        `মোট নিশ্চিত বকেয়া: ${formatTaka(
+          allSummary.confirmedBakiPaisa
+        )} (${verifiedCount}টি Dual-Verified ব্লক) • অপেক্ষমাণ: ${formatTaka(
+          allSummary.pendingBakiPaisa
+        )} (${pendingCount}টি Pending) • আপত্তি: ${disputedCount}টি Disputed।`
+      );
     }
   }
 
@@ -591,11 +730,15 @@ export function RetailerDashboard({
 
             {/* Editable Bangla Voice Transcript Bar (Fallback + Live Edit) */}
             <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-2">
-              <label className="bn-text text-xs font-bold text-on-surface-variant block">
-                বাংলা ভয়েস / টেক্সট এডিট (ছবি ও ভয়েস Google Gemini-তে process হয়)
+              <label
+                htmlFor="voice-transcript-input"
+                className="bn-text text-xs font-bold text-on-surface-variant block"
+              >
+                বাংলা ভয়েস / টেক্সট এডিট (ছবি ও ভয়েস Google Gemini-তে process হয় • সর্বোচ্চ ৪৫ সেকেন্ড)
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
+                  id="voice-transcript-input"
                   type="text"
                   value={voiceTranscript}
                   onChange={(e) => setVoiceTranscript(e.target.value)}
@@ -614,13 +757,21 @@ export function RetailerDashboard({
             </div>
 
             {aiLoading && (
-              <div className="bg-primary-container border border-primary/30 rounded-xl p-4 text-sm font-semibold text-on-primary-container bn-text animate-pulse">
+              <div
+                role="status"
+                aria-live="polite"
+                className="bg-primary-container border border-primary/30 rounded-xl p-4 text-sm font-semibold text-on-primary-container bn-text animate-pulse"
+              >
                 ⏳ {aiLoading}
               </div>
             )}
 
             {billError && (
-              <div className="bg-error-container border border-error rounded-xl p-3.5 flex items-start gap-2.5">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="bg-error-container border border-error rounded-xl p-3.5 flex items-start gap-2.5"
+              >
                 <AlertTriangle className="w-5 h-5 text-error shrink-0 mt-0.5" />
                 <p className="bn-text text-sm font-semibold text-on-error-container">
                   {billError}
@@ -696,9 +847,16 @@ export function RetailerDashboard({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="taka font-extrabold text-sm text-on-surface">
-                          {formatTaka(item.line_paisa)}
-                        </span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          aria-label={`${item.name} এর দাম (টাকা)`}
+                          defaultValue={item.line_paisa / 100}
+                          onBlur={(e) => updateDraftItemPrice(item.id, e.target.value)}
+                          onChange={(e) => updateDraftItemPrice(item.id, e.target.value)}
+                          className="min-h-[44px] w-20 px-2 rounded-lg border border-outline bg-surface-lowest taka font-extrabold text-sm text-right text-on-surface"
+                        />
                         <button
                           type="button"
                           aria-label="Remove item"
@@ -721,6 +879,7 @@ export function RetailerDashboard({
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
+                  aria-label="ম্যানুয়াল পণ্যের নাম"
                   placeholder="ম্যানুয়াল পণ্যের নাম (যেমন: সাবান)"
                   value={manualName}
                   onChange={(e) => setManualName(e.target.value)}
@@ -729,6 +888,7 @@ export function RetailerDashboard({
                 <input
                   type="number"
                   inputMode="decimal"
+                  aria-label="ম্যানুয়াল পণ্যের দাম টাকায়"
                   placeholder="দাম (৳)"
                   value={manualPrice}
                   onChange={(e) => setManualPrice(e.target.value)}
@@ -754,10 +914,14 @@ export function RetailerDashboard({
                   </p>
                 </div>
                 <div>
-                  <label className="bn-text text-xs font-semibold text-on-surface-variant block">
+                  <label
+                    htmlFor="paid-taka-input"
+                    className="bn-text text-xs font-semibold text-on-surface-variant block"
+                  >
                     নগদ জমা (৳)
                   </label>
                   <input
+                    id="paid-taka-input"
                     type="number"
                     inputMode="decimal"
                     min="0"
@@ -831,11 +995,11 @@ export function RetailerDashboard({
                 {data.chainSummary.totalVerifiedBlocks} /{" "}
                 {data.chainSummary.totalTransactions}
               </p>
-              <p className="text-xs text-primary/90">
+              <p className="text-xs text-primary">
                 {tamperSimulatedTxId
-                  ? "⚠️ Tamper Simulated (RED)"
+                  ? "⚠️ Server HMAC Mismatch (RED)"
                   : data.chainSummary.allValid
-                  ? "✅ 100% Verified from GENESIS"
+                  ? "✅ All Blocks Verified from GENESIS"
                   : "⚠️ Chain Alert"}
               </p>
             </div>
@@ -876,8 +1040,8 @@ export function RetailerDashboard({
                   }`}
                 >
                   {tamperSimulatedTxId
-                    ? "🚨 TAMPER DETECTED! হ্যাশ চেইন ভেঙে গেছে (RED & TORN)"
-                    : `🔒 SMEChain 100% Verified (${data.chainSummary.totalVerifiedBlocks} Dual-Verified Blocks)`}
+                    ? "🚨 SERVER TAMPER DETECTED! হ্যাশ চেইন ভেঙে গেছে (RED & TORN)"
+                    : `🔒 SMEChain Verified (${data.chainSummary.totalVerifiedBlocks} Dual-Verified Blocks)`}
                 </h2>
                 <p
                   className={`bn-text text-xs sm:text-sm ${
@@ -887,7 +1051,8 @@ export function RetailerDashboard({
                   }`}
                 >
                   {tamperSimulatedTxId
-                    ? "অবৈধভাবে ১টি বিলের বাকি বদলানো হয়েছে — সার্ভার HMAC-SHA256 সিগনেচার মেলেনি!"
+                    ? serverTamperProof?.reason ||
+                      "সার্ভার /api/verify-chain ইন-মেমোরি টেম্পারড ব্লকে HMAC-SHA256 অমিল পেয়েছে!"
                     : "Server-Authenticated, Tamper-Evident HMAC-SHA256 Hash Chain (Anchored at GENESIS)"}
                 </p>
               </div>
@@ -897,26 +1062,64 @@ export function RetailerDashboard({
               {tamperSimulatedTxId ? (
                 <button
                   type="button"
-                  onClick={() => onToggleTamper(null)}
-                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-bold bn-text inline-flex items-center gap-1.5 cursor-pointer"
+                  disabled={tamperLoading}
+                  onClick={handleRestoreCleanChain}
+                  className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-60 text-on-primary text-xs sm:text-sm font-bold bn-text inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>Restore Clean Chain</span>
+                  <span>{tamperLoading ? "যাচাই হচ্ছে..." : "Restore Clean Chain"}</span>
                 </button>
               ) : (
                 <button
                   type="button"
-                  disabled={!latestVerifiedTx}
+                  disabled={!latestVerifiedTx || tamperLoading}
                   onClick={() =>
-                    latestVerifiedTx && onToggleTamper(latestVerifiedTx.id)
+                    latestVerifiedTx && handleRunServerTamperDemo(latestVerifiedTx)
                   }
                   className="min-h-[44px] px-4 rounded-lg bg-error hover:bg-on-error-container disabled:opacity-50 text-on-primary text-xs sm:text-sm font-bold bn-text inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4" />
-                  <span>DEMO: চুরি করে দেখুন (Simulate Tamper)</span>
+                  <span>
+                    {tamperLoading
+                      ? "সার্ভার HMAC যাচাই হচ্ছে..."
+                      : "DEMO: টেম্পার পরীক্ষা করুন (Simulate Tamper)"}
+                  </span>
                 </button>
               )}
             </div>
+          </div>
+
+          {/* 2 Deterministic Bangla Financial Insight Chips (Pure DB Math, Zero Hallucination) */}
+          <div className="bg-surface-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-on-surface-variant">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <span className="bn-text">তাৎক্ষণিক বাংলা হিসাব (১০০% ডাটাবেস কোয়েরি — কোনো AI অনুমান নয়)</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => runDeterministicInsight("top_due")}
+                className="min-h-[44px] px-3.5 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary/20 text-xs font-bold bn-text cursor-pointer"
+              >
+                গত ৩ মাসে কার কাছে সবচেয়ে বেশি বাকি?
+              </button>
+              <button
+                type="button"
+                onClick={() => runDeterministicInsight("summary")}
+                className="min-h-[44px] px-3.5 rounded-lg border border-outline bg-surface-low hover:bg-surface-container text-on-surface text-xs font-bold bn-text cursor-pointer"
+              >
+                মোট নিশ্চিত বকেয়া ও অপেক্ষমাণ হিসাব কত?
+              </button>
+            </div>
+            {activeInsight && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="bg-surface-low border border-outline-variant rounded-lg p-3 text-xs sm:text-sm font-semibold bn-text text-on-surface"
+              >
+                📊 {activeInsight}
+              </div>
+            )}
           </div>
 
           {/* Search & Filter Pills */}
@@ -925,6 +1128,7 @@ export function RetailerDashboard({
               <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                aria-label="ক্রেতার নাম বা পণ্য খুঁজুন"
                 placeholder="ক্রেতার নাম বা পণ্য খুঁজুন..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -944,6 +1148,7 @@ export function RetailerDashboard({
                 <button
                   key={f.id}
                   type="button"
+                  aria-pressed={khataFilter === f.id}
                   onClick={() => setKhataFilter(f.id)}
                   className={`min-h-[44px] px-3 rounded-full text-xs font-bold cursor-pointer ${
                     khataFilter === f.id
@@ -1084,10 +1289,27 @@ export function RetailerDashboard({
                   </div>
 
                   {isTampered && (
-                    <div className="bg-surface-lowest border border-error rounded-lg p-3 text-xs font-semibold text-on-error-container bn-text">
-                      ❌ Block #{tx.seq_no} Broken: Expected{" "}
-                      <strong>{formatTaka(Number(tx.baki_paisa))}</strong>, Found{" "}
-                      <strong>{formatTaka(tamperedDisplayBaki)}</strong> — সার্ভার HMAC-SHA256 মিলছে না!
+                    <div className="bg-surface-lowest border border-error rounded-lg p-3 text-xs font-semibold text-on-error-container space-y-1">
+                      <p className="bn-text">
+                        ❌ Block #{tx.seq_no} Broken (Server `/api/verify-chain`): Expected{" "}
+                        <strong>
+                          {formatTaka(
+                            serverTamperProof?.originalBakiPaisa ?? Number(tx.baki_paisa)
+                          )}
+                        </strong>
+                        , Found{" "}
+                        <strong>
+                          {formatTaka(
+                            serverTamperProof?.tamperedBakiPaisa ?? tamperedDisplayBaki
+                          )}
+                        </strong>
+                      </p>
+                      {serverTamperProof && (
+                        <p className="font-mono text-[11px] break-all">
+                          Stored HMAC: {formatShortHash(serverTamperProof.storedServerHmac)} ≠ Recomputed:{" "}
+                          {formatShortHash(serverTamperProof.recomputedServerHmac)}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -1106,24 +1328,9 @@ export function RetailerDashboard({
                     </button>
 
                     {tx.status === "PENDING_CONFIRM" && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const origin =
-                            typeof window !== "undefined" ? window.location.origin : "";
-                          setCreatedQr({
-                            txId: tx.id,
-                            confirmUrl: `${origin}/c/${tx.id}?t=${tx.confirm_token}`,
-                            totalPaisa: Number(tx.total_paisa),
-                            paidPaisa: Number(tx.paid_paisa),
-                            bakiPaisa: Number(tx.baki_paisa),
-                            customerName: consumer?.display_name || "করিম মিয়া",
-                          });
-                        }}
-                        className="min-h-[44px] px-3 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <QrCode className="w-4 h-4" /> Show Customer QR
-                      </button>
+                      <span className="px-3 py-1.5 rounded-lg bg-warning-container text-on-warning-container text-xs font-bold bn-text">
+                        ⏳ ক্রেতা পোর্টাল / QR কনফার্মেশন অপেক্ষমাণ
+                      </span>
                     )}
                   </div>
 
@@ -1178,10 +1385,14 @@ export function RetailerDashboard({
             </div>
 
             <div className="space-y-2">
-              <label className="bn-text block text-xs font-bold text-on-surface">
+              <label
+                htmlFor="bkash-sender-input"
+                className="bn-text block text-xs font-bold text-on-surface"
+              >
                 প্রেরকের নাম বা নম্বর (Sender ID — যেমন bKash, NAGAD বা 017xx)
               </label>
               <input
+                id="bkash-sender-input"
                 type="text"
                 value={bkashSender}
                 onChange={(e) => setBkashSender(e.target.value)}
@@ -1191,10 +1402,14 @@ export function RetailerDashboard({
             </div>
 
             <div className="space-y-2">
-              <label className="bn-text block text-xs font-bold text-on-surface">
+              <label
+                htmlFor="bkash-sms-textarea"
+                className="bn-text block text-xs font-bold text-on-surface"
+              >
                 SMS টেক্সট পেস্ট করুন
               </label>
               <textarea
+                id="bkash-sms-textarea"
                 rows={3}
                 value={bkashSms}
                 onChange={(e) => setBkashSms(e.target.value)}
@@ -1407,7 +1622,12 @@ export function RetailerDashboard({
 
       {/* ==================== LIVE JUDGE / CUSTOMER QR CODE MODAL ==================== */}
       {createdQr && (
-        <div className="fixed inset-0 z-50 bg-on-surface/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Customer QR Confirmation"
+          className="fixed inset-0 z-50 bg-on-surface/55 backdrop-blur-xs flex items-center justify-center p-4 no-print"
+        >
           <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 space-y-4 shadow-xl text-center">
             {createdQrLiveTx?.status === "DUAL_VERIFIED" ? (
               <div className="bg-success-container border border-primary rounded-xl p-5 space-y-2">
@@ -1483,7 +1703,12 @@ export function RetailerDashboard({
 
       {/* ==================== 3-TONE POLITE BANGLA TAGADA DRAWER ==================== */}
       {tagadaCustomer && (
-        <div className="fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4 no-print">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bangla Tagada Reminder"
+          className="fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4 no-print"
+        >
           <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 space-y-4 shadow-xl">
             <h3 className="bn-text font-extrabold text-base text-on-surface">
               তাগাদা মেসেজ — {tagadaCustomer.name}

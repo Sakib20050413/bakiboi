@@ -14,6 +14,7 @@ import {
 } from "../chain";
 import { screenBkashSms } from "../bkash";
 import { MrpScanResponseSchema, VoiceBillResponseSchema } from "../schemas";
+import { encryptVaultBackup, decryptVaultBackup } from "../vault";
 
 const TEST_SECRET = "a".repeat(64);
 const LEDGER_ID = "33333333-3333-4333-8333-333333333301";
@@ -132,5 +133,36 @@ describe("Simulated bKash/Nagad Screener & Zod AI Schemas", () => {
     expect(
       VoiceBillResponseSchema.safeParse({ transcript_bn: "আলু", items: [] }).success
     ).toBe(false);
+  });
+});
+
+describe("Web Crypto AES-256-GCM Encrypted Local Backup Vault", () => {
+  it("encrypts and decrypts byte-for-byte with right PIN", async () => {
+    const sample = { shop: "রহিম স্টোর", confirmed_baki_paisa: 120000 };
+    const env = await encryptVaultBackup(sample, "1234", 10_000);
+    const out = await decryptVaultBackup<typeof sample>(env, "1234");
+    expect(out).toEqual(sample);
+  });
+
+  it("generates distinct 96-bit IVs and salts for identical plaintexts", async () => {
+    const sample = { baki: 2000 };
+    const e1 = await encryptVaultBackup(sample, "1234", 10_000);
+    const e2 = await encryptVaultBackup(sample, "1234", 10_000);
+    expect(e1.iv_b64).not.toBe(e2.iv_b64);
+    expect(e1.salt_b64).not.toBe(e2.salt_b64);
+    expect(e1.ciphertext_b64).not.toBe(e2.ciphertext_b64);
+  });
+
+  it("rejects wrong PIN with AES-GCM authentication error", async () => {
+    const env = await encryptVaultBackup({ secret: "৳1,200" }, "1234", 10_000);
+    await expect(decryptVaultBackup(env, "9999")).rejects.toThrow(/AES-GCM Auth Failed/);
+  });
+
+  it("rejects 1-byte tampered ciphertext with AES-GCM authentication error", async () => {
+    const env = await encryptVaultBackup({ baki: 7000 }, "1234", 10_000);
+    const raw = Buffer.from(env.ciphertext_b64, "base64");
+    raw[0] = raw[0] ^ 0xff;
+    const tampered = { ...env, ciphertext_b64: raw.toString("base64") };
+    await expect(decryptVaultBackup(tampered, "1234")).rejects.toThrow(/AES-GCM Auth Failed/);
   });
 });

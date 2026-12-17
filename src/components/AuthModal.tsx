@@ -1,7 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { ShieldCheck, Store, User, LogOut, X, AlertTriangle } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  ShieldCheck,
+  Store,
+  User,
+  LogOut,
+  X,
+  AlertTriangle,
+  Download,
+  Upload,
+  Lock,
+} from "lucide-react";
+import {
+  encryptVaultBackup,
+  decryptVaultBackup,
+  type EncryptedVaultEnvelope,
+} from "@/lib/vault";
+import type { LedgerApiPayload } from "@/lib/client-utils";
 
 export interface DemoSession {
   role: "retailer" | "consumer";
@@ -14,6 +30,7 @@ interface AuthModalProps {
   open: boolean;
   session: DemoSession | null;
   verifiedBlockCount: number;
+  ledgerData: LedgerApiPayload | null;
   onClose: () => void;
   onLogin: (session: DemoSession) => void;
   onLogout: () => void;
@@ -23,6 +40,7 @@ export function AuthModal({
   open,
   session,
   verifiedBlockCount,
+  ledgerData,
   onClose,
   onLogin,
   onLogout,
@@ -31,6 +49,23 @@ export function AuthModal({
   const [phone, setPhone] = useState("+88 01711-000101");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // AES-256-GCM Encrypted Local Backup state
+  const [vaultPassphrase, setVaultPassphrase] = useState("1234");
+  const [vaultBusy, setVaultBusy] = useState(false);
+  const [vaultMsg, setVaultMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
+    null
+  );
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -59,14 +94,90 @@ export function AuthModal({
     onClose();
   }
 
+  async function handleExportEncryptedBackup() {
+    if (!ledgerData || vaultBusy) return;
+    setVaultBusy(true);
+    setVaultMsg(null);
+    try {
+      const envelope = await encryptVaultBackup(
+        {
+          exportedBy: session?.shopName || session?.name || "BakiBoi Demo",
+          exportedAt: new Date().toISOString(),
+          verifiedBlocks: verifiedBlockCount,
+          ledgers: ledgerData.ledgers,
+          transactions: ledgerData.transactions,
+        },
+        vaultPassphrase
+      );
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bakiboi-aes256gcm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setVaultMsg({
+        type: "ok",
+        text: `✅ AES-256-GCM এনক্রিপ্টেড ব্যাকআপ ডাউনলোড হয়েছে (100k PBKDF2 + fresh 96-bit IV)!`,
+      });
+    } catch (err) {
+      setVaultMsg({
+        type: "err",
+        text: err instanceof Error ? err.message : "ব্যাকআপ তৈরি করা যায়নি",
+      });
+    } finally {
+      setVaultBusy(false);
+    }
+  }
+
+  async function handleRestoreBackupFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVaultBusy(true);
+    setVaultMsg(null);
+    try {
+      const text = await file.text();
+      const envelope = JSON.parse(text) as EncryptedVaultEnvelope;
+      const decrypted = await decryptVaultBackup<{
+        exportedBy?: string;
+        verifiedBlocks?: number;
+        transactions?: unknown[];
+      }>(envelope, vaultPassphrase);
+      setVaultMsg({
+        type: "ok",
+        text: `🔓 AES-256-GCM আনলক সফল! ${decrypted.exportedBy || "BakiBoi"} — ${
+          decrypted.transactions?.length ?? 0
+        }টি লেনদেন (${decrypted.verifiedBlocks ?? 0} Verified Blocks) অক্ষত আছে।`,
+      });
+    } catch (err) {
+      setVaultMsg({
+        type: "err",
+        text:
+          err instanceof Error
+            ? err.message
+            : "ভুল PIN/Passphrase অথবা ফাইলটি ক্ষতিগ্রস্ত",
+      });
+    } finally {
+      setVaultBusy(false);
+      if (restoreInputRef.current) restoreInputRef.current.value = "";
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div className="bg-surface-lowest border border-outline-variant rounded-xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-primary" />
-            <h2 className="bn-text font-bold text-lg text-on-surface">
-              {session ? "অ্যাকাউন্ট ও সেশন" : "লগইন করুন (Demo Mode)"}
+            <h2 id="auth-modal-title" className="bn-text font-bold text-lg text-on-surface">
+              {session ? "সেশন ও AES-256-GCM ব্যাকআপ" : "লগইন করুন (Demo Mode)"}
             </h2>
           </div>
           <button
@@ -95,9 +206,82 @@ export function AuthModal({
               </p>
             </div>
 
+            {/* Genuine Browser Web Crypto AES-256-GCM Encrypted Backup */}
+            <div className="border border-outline-variant rounded-xl p-4 space-y-3 bg-surface-lowest">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-primary" />
+                <p className="bn-text text-sm font-bold text-on-surface">
+                  AES-256-GCM এনক্রিপ্টেড লোকাল ব্যাকআপ
+                </p>
+              </div>
+              <p className="bn-text text-xs text-on-surface-variant">
+                PBKDF2-Protected Convenience PIN অথবা শক্তিশালী Passphrase দিন (key শুধু RAM-এ থাকে)।
+              </p>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="vault-passphrase-input"
+                  className="bn-text block text-xs font-semibold text-on-surface"
+                >
+                  ভল্ট PIN / Passphrase (ডিফল্ট: 1234 — ভুল দিলে আনলক ব্যর্থ হবে!)
+                </label>
+                <input
+                  id="vault-passphrase-input"
+                  type="password"
+                  value={vaultPassphrase}
+                  onChange={(e) => setVaultPassphrase(e.target.value)}
+                  className="min-h-[44px] w-full px-3 rounded-lg border border-outline bg-surface-lowest text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={vaultBusy || !ledgerData}
+                  onClick={handleExportEncryptedBackup}
+                  className="min-h-[44px] px-3 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary/20 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export (.json)</span>
+                </button>
+                <input
+                  ref={restoreInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleRestoreBackupFile}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={vaultBusy}
+                  onClick={() => restoreInputRef.current?.click()}
+                  className="min-h-[44px] px-3 rounded-lg border border-outline bg-surface-low hover:bg-surface-container text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Verify Restore</span>
+                </button>
+              </div>
+
+              {vaultMsg && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`rounded-lg p-2.5 text-xs font-semibold bn-text ${
+                    vaultMsg.type === "ok"
+                      ? "bg-success-container text-primary border border-primary/30"
+                      : "bg-error-container text-on-error-container border border-error"
+                  }`}
+                >
+                  {vaultMsg.text}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => {
+                setVaultPassphrase("");
+                setVaultMsg(null);
                 onLogout();
                 onClose();
               }}
@@ -112,6 +296,7 @@ export function AuthModal({
             <div className="grid grid-cols-2 gap-2 bg-surface-container p-1 rounded-lg">
               <button
                 type="button"
+                aria-pressed={role === "retailer"}
                 onClick={() => setRole("retailer")}
                 className={`min-h-[44px] rounded-md text-xs sm:text-sm font-bold bn-text flex items-center justify-center gap-1.5 cursor-pointer ${
                   role === "retailer"
@@ -123,6 +308,7 @@ export function AuthModal({
               </button>
               <button
                 type="button"
+                aria-pressed={role === "consumer"}
                 onClick={() => setRole("consumer")}
                 className={`min-h-[44px] rounded-md text-xs sm:text-sm font-bold bn-text flex items-center justify-center gap-1.5 cursor-pointer ${
                   role === "consumer"
@@ -135,10 +321,14 @@ export function AuthModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="bn-text block text-xs font-semibold text-on-surface">
+              <label
+                htmlFor="auth-phone-input"
+                className="bn-text block text-xs font-semibold text-on-surface"
+              >
                 মোবাইল নম্বর (Bangladesh)
               </label>
               <input
+                id="auth-phone-input"
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -147,10 +337,14 @@ export function AuthModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="bn-text block text-xs font-semibold text-on-surface">
+              <label
+                htmlFor="auth-pin-input"
+                className="bn-text block text-xs font-semibold text-on-surface"
+              >
                 ৪-ডিজিট ডেমো PIN (ডিফল্ট: 1234)
               </label>
               <input
+                id="auth-pin-input"
                 type="password"
                 inputMode="numeric"
                 maxLength={6}
@@ -162,7 +356,11 @@ export function AuthModal({
             </div>
 
             {error && (
-              <div className="bg-error-container border border-error rounded-lg p-3 flex items-center gap-2 text-xs font-semibold text-on-error-container bn-text">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="bg-error-container border border-error rounded-lg p-3 flex items-center gap-2 text-xs font-semibold text-on-error-container bn-text"
+              >
                 <AlertTriangle className="w-4 h-4 text-error shrink-0" />
                 <span>{error}</span>
               </div>

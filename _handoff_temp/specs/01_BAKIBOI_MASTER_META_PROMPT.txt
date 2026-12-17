@@ -1,0 +1,355 @@
+================================================================================
+FILE 1 — BAKIBOI (বাকিবই) / DOKANLENS AI (SMECHAIN EDITION)
+COMPLETE NESTED MASTER META-PROMPT PIPELINE (ZERO APPLICATION CODE — PHASE 1)
+================================================================================
+Event   : GDG DevFest Hackathon by BAIUST Computer Club (BAIUST Auditorium)
+Date    : 17 December 2026 | Team: Avengers (BCC-34, 4 Members, L3T2)
+Sector  : FinTech & SMEs | Competing Teams: 46 | Judgment: 1:01–1:30 PM (30 min)
+Target  : Paste directly into Google Antigravity 2.0 on Friend's Laptop ONLY
+          AFTER organizers officially start coding (NEVER before 09:00 AM!).
+Rules   : ZERO pre-written code here. Strict 7-Stage Gated Pipeline — complete
+          ONE stage at a time, pass its exact Verification Gate, and STOP to
+          report real proof before starting the next stage!
+================================================================================
+
+
+################################################################################
+MASTER EXECUTION CONTRACT (APPLIES TO EVERY SINGLE STAGE S0–S7 — NEVER VIOLATE)
+################################################################################
+You are the Lead Full-Stack & Security Engineer building "BakiBoi (বাকিবই) —
+DokanLens AI (SMEChain Edition)" for Team Avengers (BCC-34) in a strict 3-hour
+vibe-coding hackathon sprint using Google Antigravity 2.0 + Google Gemini API +
+Supabase PostgreSQL/Realtime + Next.js (App Router, TypeScript, Tailwind CSS).
+
+NON-NEGOTIABLE INVARIANTS:
+1. CLEAN REPO ISOLATION: Create a BRAND-NEW empty folder (e.g.,
+   %USERPROFILE%\Hackathon_Workspace\bakiboi-app) ONLY after coding officially
+   begins. NEVER place or push Sakib's personal memory, research docs, or
+   capsule scripts into this hackathon repository.
+2. MONEY IS INTEGER PAISA ONLY: Store and compute ALL money as integer paisa
+   (PostgreSQL BIGINT; e.g., Tk 70.00 = 7000 paisa). NEVER use floating-point
+   arithmetic for money. Cloud Gemini AI NEVER computes totals, dues, or ageing
+   — AI strictly extracts multimodal inputs into Zod-validated JSON; pure
+   deterministic code computes every number.
+3. HONEST ENGINEERING CLAIMS ONLY (ZERO BUZZWORD SLOP):
+   - NEVER use the Indian word "Kirana" — ALWAYS use "Mudir Dokan" / "মুদি দোকান".
+   - NEVER claim "tamper-proof", "Bank-Grade", or "immutable blockchain" — ALWAYS
+     say "Server-Authenticated, Tamper-Evident HMAC-SHA256 Hash Chain".
+   - NEVER claim "Unhackable PIN" — say "PBKDF2-Protected Convenience PIN (with
+     optional high-entropy Vault Passphrase)" for the AES-256-GCM Local Vault.
+   - NEVER claim "এই টাকা আসেনি" as proof on payment checks — label the tab
+     "Simulated bKash/Nagad Proof Screener" and always advise checking the
+     official bKash/Nagad app balance.
+   - NEVER combine unconfirmed pending dues into confirmed due totals (show
+     "৳1,200 Confirmed" + separate "+ ৳20 Pending" pill). Fix "14/14 settled"
+     (never "96% (14/14)").
+   - NEVER claim "Offline AI" unless a real local LLM is running. Showcase our
+     real "Offline-First AES-256-GCM Encrypted Local Vault + Sync Queue".
+4. ZERO GENERIC CHATBOT: Strictly NO chat window anywhere (BCC PDF Page 5).
+5. ZERO AI SLOP & 12-RULE DESIGN SYSTEM:
+   - Palette: Warm Paper Ivory (#FAF8F5) canvas, Crisp White (#FFFFFF) cards,
+     Deep Emerald (#065F46) primary trust, Slate Ink (#0F172A), Outline Border
+     (#64748B) on all inputs/controls (>=3:1 contrast), Hairline (#E5E7EB) only
+     for non-interactive card dividers, Alert Crimson (#DC2626 / #FEF2F2 /
+     #991B1B), Warm Amber (#FFFBEB / #92400E text — NEVER light #D97706 text!).
+   - BANNED: Purple/indigo/blue gradients, dark neon glows, generic Tailwind
+     colors (define semantic CSS variables / Tailwind tokens!), external CDN
+     fonts/CSS (self-host Plus Jakarta Sans, Noto Sans Bengali, Spline Sans
+     Mono & Lucide icons so Wi-Fi OFF reload works 100%!).
+   - Bengali Typography: Noto Sans Bengali >=13px, line-height >=1.55 on EVERY
+     Bengali label; tabular-nums on EVERY ৳ Taka figure.
+   - Accessibility: Every button/tab/chip >=44px tall (min-h-[44px]), explicit
+     5 states (Default, Hover, Focus-Visible 2px #065F46 ring, Active, Disabled)
+     + Loading, Empty, and Error states + iPhone bottom-nav safe-area padding.
+   - Subtle 3D Depth ONLY on the Landing Hero receipt card (CSS layered shadow
+     + serrated paper bottom edge — ZERO heavy Three.js loops!).
+6. ZERO PLACEHOLDERS OR DEAD BUTTONS: Never leave TODOs, stubs, or "Coming
+   Soon" clicks. If time forces cutting a secondary feature (Cut Order: Khata
+   OCR -> Insights -> Landing extras), remove its UI entry point cleanly and
+   report it honestly.
+7. WINDOWS POWERSHELL 5.1 RULE: Always separate shell commands with `;` (NEVER
+   `&&`). Keep all secrets (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `LEDGER_HMAC_SECRET`) strictly server-side in `.env.local` (gitignored!).
+8. STAGE GATE PROTOCOL: Execute ONLY the requested stage below. End every stage
+   with: (a) Files Created/Modified, (b) Exact Commands & Real Outputs,
+   (c) Gate Pass/Fail Proof, (d) What Remains — then STOP for approval before
+   moving to the next stage!
+
+
+################################################################################
+STAGE 0 — FRIEND-LAPTOP PREFLIGHT, TOOLS AUTO-INSTALL & CLOUD SETUP (10 MIN)
+################################################################################
+[NESTED SUB-PROMPT S0]
+Before writing any app code, run preflight checks on this Windows 11 laptop:
+1. Verify required tools are installed; auto-install any missing runtime via
+   winget (PowerShell 5.1 with `;`):
+   - Node.js 20/22 LTS (`node -v`, `npm -v`)
+   - Git (`git --version`)
+   - Google Antigravity 2.0 active + confirm $5 Google Cloud credit access
+2. Verify Sakib's fresh cloud credentials in `.env.local` inside the new clean
+   project folder `%USERPROFILE%\Hackathon_Workspace\bakiboi-app`:
+   - `GEMINI_API_KEY` (from Google AI Studio — run a quick model-list API check
+     to confirm the exact fastest available multimodal JSON Flash model ID and
+     save it as `GEMINI_MODEL_ID` in `.env.local`!)
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+     `SUPABASE_SERVICE_ROLE_KEY` (from a fresh Supabase Free Tier project
+     `bakiboi-hackathon`)
+   - `LEDGER_HMAC_SECRET` (generate a cryptographically random 32-byte hex key)
+3. Confirm `.gitignore` excludes `.env.local` and any temp files.
+[GATE S0]: Node, Git, verified live `GEMINI_MODEL_ID`, Supabase project keys,
+and random `LEDGER_HMAC_SECRET` confirmed ready inside clean empty folder.
+
+
+################################################################################
+STAGE 1 — SCAFFOLD, 12-RULE DESIGN TOKENS, 4-TAB SHELL, HTTPS VERCEL DEPLOY &
+          GEMINI MULTIMODAL SPIKE (25 MIN | TARGET: 10:01–10:26 AM)
+################################################################################
+[NESTED SUB-PROMPT S1]
+Execute ONLY Stage 1:
+1. Initialize a clean Next.js (App Router, TypeScript, Tailwind CSS) project
+   inside `bakiboi-app` with dependencies: `@supabase/supabase-js`,
+   `@google/genai`, `zod`, `lucide-react`, `qrcode.react`, `vitest`,
+   `@playwright/test`.
+2. Self-host `Plus Jakarta Sans`, `Noto Sans Bengali`, and `Spline Sans Mono`
+   via `next/font/google` (compiled locally at build time — zero runtime CDN
+   dependency when Wi-Fi is off!) and configure ALL exact semantic color tokens
+   from our Stitch Design System (`surface: #FAF8F5`, `primary: #065F46`,
+   `outline: #64748B`, `error: #DC2626`, `on-warning-container: #92400E`, etc.)
+   plus `tabular-nums`, `min-h-[44px]` button defaults, and `focus-visible`
+   2px emerald rings.
+3. Build the responsive navigation shell:
+   - Desktop (`1280px` container in `1440px` viewport): Top navbar with
+     `BakiBoi (বাকিবই)`, `DEMO SWITCH: [🏪 Retailer | 👤 Consumer]` pill,
+     Live Sync / Offline Vault status badge, `🔒 Verify Chain` button, and
+     Account/Logout button + 4 horizontal Retailer tabs (`Quick Bill`,
+     `Customer Khata`, `bKash Screener`, `CMSME PDF`).
+   - Mobile (`390px` viewport): Clean stacked header + sticky bottom navigation
+     bar with iPhone safe-area inset padding (`Quick Bill`, `Khata`, `bKash`,
+     `PDF`). NEVER cram KPIs/PDF/Alerts onto Mobile Quick Bill!
+4. Run a 5-minute live Gemini Multimodal API Spike against our locked
+   `GEMINI_MODEL_ID` testing 1 real product packet photo + 1 short Bangla audio
+   clip to verify structured JSON extraction latency (<4s) and Bengali text
+   accuracy.
+5. Deploy the shell to **Vercel HTTPS immediately**! (CRITICAL: Phone camera,
+   microphone, and Web Crypto `crypto.subtle` REQUIRE HTTPS — local LAN HTTP
+   will fail on phones!).
+[GATE S1]: Live Vercel HTTPS URL opens cleanly on a real phone AND laptop;
+live Gemini spike returns valid JSON for packet MRP + Bangla voice. STOP!
+
+
+################################################################################
+STAGE 2 — DETERMINISTIC INTEGER-PAISA ENGINE, SERVER HMAC-SHA256 CHAIN,
+          AES-256-GCM LOCAL VAULT, BKASH SCREENER RULES & VITEST SUITE (20 MIN)
+################################################################################
+[NESTED SUB-PROMPT S2]
+Execute ONLY Stage 2 (Test-Driven — write core pure modules + Vitest suite
+BEFORE wiring UI!):
+1. **Integer Paisa Money Engine:**
+   - Parse Taka strings safely to integer paisa (`৳70.50 -> 7050`), reject
+     >2 decimals or negative values, compute `total_paisa = sum(line_paisa)`
+     and `baki_paisa = total_paisa - paid_paisa` (flag error if `paid > total`).
+   - Compute Confirmed Baki vs Pending Baki strictly separately (never mix
+     unconfirmed bills into Confirmed Total Due!).
+   - Compute `14+` and `30+` day overdue ageing deterministically.
+2. **Server-Authenticated `HMAC-SHA256` Hash-Chain (`SMEChain`):**
+   - Canonical deterministic serializer (`v1|ledger_id|seq_no|prev_hash|
+     created_by|confirmed_by|total_paisa|paid_paisa|baki_paisa|sorted_items|
+     confirmed_at_iso`).
+   - Non-null genesis anchor (`"GENESIS"`). Server computes & verifies
+     `HMAC-SHA256` using `LEDGER_HMAC_SECRET` (`RFC 2104`).
+   - `verifyChain(blocks)` returns `{ valid: boolean, brokenIndex: number |
+     null, reason: string }`.
+3. **Browser-Native `AES-256-GCM` Encrypted Local Vault (`Web Crypto API`):**
+   - Key derivation via `PBKDF2-HMAC-SHA256` with fresh random `>=16-byte` salt
+     + `100,000` iterations (stored with ciphertext; derived `CryptoKey` kept
+     in RAM ONLY, wiped on Logout!).
+   - EVERY encrypt call generates a fresh cryptographically random `96-bit`
+     (12-byte) IV + `128-bit` GCM tag + AAD binding `{vaultId, schemaVersion}`.
+   - Support Encrypted Backup `.json` Export & Verified Restore (rejecting
+     wrong PIN/passphrase or corrupted files gracefully!).
+4. **Deterministic bKash/Nagad SMS Screener Rules:**
+   - Whitelist verified official Bangladesh sender formats (`bKash`, `NAGAD`,
+     `16247`, `16167` — verify against Sakib's real phone SMS!) vs personal
+     `017xx/018xx/019xx/016xx` mobile numbers, validate `TrxID` alphanumeric
+     pattern & balance arithmetic.
+5. **Realistic Cumilla Seed Dataset (Dummy Data Only!):**
+   - Shop: `রহিম স্টোর, কুমিল্লা` | 4 dummy customers (`করিম মিয়া`, `সালাম উদ্দিন`,
+     `রফিকুল ইসলাম`, `মায়ের দোয়া ফার্মেসি`) | 6 valid server-signed HMAC-chained
+     blocks (`Confirmed = ৳1,200` for করিম মিয়া, `14/14 settled`, plus `30+`
+     day overdue entry for demo!) + 3 honest One-Click Demo Presets (marked
+     clearly as `"Demo Preset"` when used).
+6. **Run Vitest Suite (`npm test`) covering:**
+   - Paisa exact math (`10 + 20 === 30`), negative-baki rejection, pending vs
+     confirmed separation.
+   - HMAC chain passes on clean 6-block seed AND FAILS at exact block index
+     when 1 paisa is tampered (`৳20 -> ৳2`).
+   - AES-256-GCM roundtrip passes, two writes produce different 96-bit IVs,
+     wrong PIN throws auth error, 1-byte tampered ciphertext throws auth error.
+   - bKash rule flags personal-number scam SMS and passes genuine format.
+   - Zod schema rejects malformed Gemini JSON cleanly.
+[GATE S2]: `npm test` prints 100% PASS across all math, crypto, tamper, and
+schema tests with real console output. STOP!
+
+
+################################################################################
+STAGE 3 — 3 ZERO-TYPING MULTIMODAL CAPTURE FLOWS & QUICK BILL UI (35 MIN)
+################################################################################
+[NESTED SUB-PROMPT S3]
+Execute ONLY Stage 3 (Complete Tab 1: Quick Bill & Capture — Desktop + Mobile):
+1. **Browser Image Pre-Compressor:** Canvas utility compressing phone photos to
+   max `1024px` JPEG (`~120 KB`) + generating tiny `64x64` local cropped
+   thumbnail for **Per-Line Visual Proof** (kept local — zero PII!).
+2. **Server API Routes (10s timeout + Zod validation + server-only API key):**
+   - `POST /api/scan-mrp`: Reads packaged product Name + Printed MRP -> flags
+     `confidence < 0.85` or multiple prices in Warm Amber (`#FFFBEB` / `#92400E`).
+   - `POST /api/voice-bill`: Transcribes & extracts Bangla voice order (loose
+     items like `আলু ১ কেজি ৬০ টাকা`, `পেঁয়াজ`, `paid_paisa`) -> returns
+     editable Bangla transcript + items.
+   - `POST /api/scan-khata`: Extracts handwritten khata rows into mandatory
+     human-confirm review table (10:30 AM Switch Gate: if cursive accuracy <4/5,
+     keep MRP Scan + Bangla Voice as primary hero tiles & label preset clearly!).
+3. **Complete Quick Bill UI (All States Included!):**
+   - 3 large action tiles (`Scan Product MRP`, `Bangla Voice Bill` with live
+     recording timer & mic-denied fallback, `Scan Paper Khata`) + 1-click Demo
+     Preset chips.
+   - Instant Itemized Bill Card: Full-width Customer dropdown (no truncation on
+     390px!), editable qty/price rows with **Per-Line Proof** (MRP thumbnail
+     beside packaged item, Bangla transcript beside voice item), yellow confirm
+     badge on uncertain AI rows, deterministic `Total | Paid | New Baki` well,
+     and solid Emerald CTA **`বিল সেভ ও পাঠান (Save & Send to Customer)`**.
+   - Explicit Loading skeletons, Empty state, Camera/Mic permission denied
+     fallback (file upload / manual quick-add), and Error retry banner!
+[GATE S3]: Real chips/soap packet photo + real spoken Bangla `"আলু ১ কেজি ৬০
+টাকা, নগদ ৫০"` both produce exact itemized bill (`৳70 | ৳50 | ৳20`) with
+per-line proof in <5s! STOP!
+
+
+################################################################################
+STAGE 4 — SUPABASE INTERLOCKED DB, ATOMIC DUAL-CONFIRMATION, JUDGE QR CODE,
+          REALTIME + POLLING FALLBACK & ENCRYPTED LOCAL VAULT (35 MIN)
+################################################################################
+[NESTED SUB-PROMPT S4]
+Execute ONLY Stage 4 (Two-Device Interlock + Consumer Portal — Screens 5 & 6):
+1. **Supabase Schema & Atomic Server APIs:**
+   - Provision `accounts`, `ledgers` (non-null `head_hash = 'GENESIS'`), and
+     `transactions` (`UNIQUE(ledger_id, prev_hash)`, `idempotency_key UNIQUE`,
+     all money in `BIGINT` paisa, RLS preventing direct client mutation of
+     `DUAL_VERIFIED` rows!).
+   - `POST /api/transactions/create`: Creates `PENDING_CONFIRM` bill with
+     idempotency key + generates a **Shareable Customer Confirm Link & Live QR
+     Code** (`/c/[txId]`) so a judge can scan & confirm directly on their phone!
+   - `POST /api/transactions/confirm`: Atomic Postgres transaction verifying
+     `confirmed_by != created_by`, matching `expected_prev_hash`, signing
+     server `HMAC-SHA256`, advancing `ledgers.head_hash` & `confirmed_baki_paisa`!
+   - `POST /api/transactions/dispute`: Records `DISPUTED` with consumer's
+     selected reason (`দাম বেশি`, `আইটেম ভুল`, `টাকা দিয়েছি`), notifying
+     Retailer to issue a corrected replacement bill!
+2. **Resilient Sync Engine:**
+   - Subscribe to Supabase Realtime scoped ONLY to active `ledger_id` +
+     authorized Broadcast ping.
+   - Auto-activate **3-second jittered polling fallback** if WebSocket drops,
+     reconciling authoritative DB state on reconnect!
+   - Mirror ledger into **AES-256-GCM Encrypted Local Vault** on every sync;
+     queue offline confirms with `"Offline Queued"` pill!
+3. **Complete Consumer Account Portal (Desktop + Mobile-First):**
+   - Hero Card: **`মোট নিশ্চিত বাকি: ৳1,200`** + separate Amber **`+ ৳20 Pending`**
+     pill + **`14/14 Settled`** badge!
+   - Pending Consent Card (Amber `#FFFBEB`, `#92400E` text): Itemized receipt
+     with per-line proof + double-tap-guarded `>=48px` buttons: Solid Emerald
+     **`✅ ঠিক আছে (Confirm)`** & Crimson Outline **`❌ ভুল আছে (Dispute)`**.
+   - Verified Transaction History with green **`🔒 Dual-Verified`** badges and
+     expandable `"বিস্তারিত (HMAC-SHA256 Proof)"` disclosure!
+[GATE S4]: Create `৳70` (`৳20` baki) bill on Laptop -> Scan QR on real phone
+(or 2nd browser tab) -> Tap `✅ ঠিক আছে` -> Laptop receipt flips `Pending ->
+🔒 Dual-Verified` in <2s and confirmed total updates accurately! STOP!
+
+
+################################################################################
+STAGE 5 — CUSTOMER KHATA, 3-TONE BANGLA TAGADA, INSIGHTS & LIVE "চুরি করে দেখুন"
+          TAMPER PROOF AUDITOR (25 MIN)
+################################################################################
+[NESTED SUB-PROMPT S5]
+Execute ONLY Stage 5 (Complete Tab 2: Customer Khata & SMEChain Audit):
+1. Search bar + Ageing Filter pills (`All`, `14+ Days`, `30+ Days Overdue`,
+   `Pending`, `Disputed`) + "Record Partial Payment (জমা)" flow.
+2. **3-Tone Polite Bangla Tagada Drawer (`নরম / সাধারণ / জরুরি`):** Editable
+   Bangla reminder message citing exact confirmed balance & overdue days +
+   1-tap WhatsApp deep link (`https://wa.me/...`) + Copy-to-Clipboard fallback!
+3. **2 Deterministic Bangla Financial Insight Chips** (ZERO LLM hallucination —
+   pure DB/code queries citing exact row IDs!):
+   - `"গত ৩ মাসে কার কাছে সবচেয়ে বেশি বাকি?"`
+   - `"এই মাসের মোট বিক্রি ও নিশ্চিত বকেয়া কত?"`
+4. **`🔒 Verify Chain` + Live `"চুরি করে দেখুন (Simulate Tamper)"` Demo Control:**
+   - Server/client verifier checks every block from `"GENESIS"` -> Green
+     `100% Verified (18/18 Blocks Valid)`.
+   - Tapping explicit **`DEMO: চুরি করে দেখুন (Simulate Tamper)`** alters one
+     block's displayed/cached `baki_paisa` (`৳20 -> ৳2`) -> verifier flashes
+     **RED & TORN** highlighting that exact broken receipt with Old vs Tampered
+     amount -> 1-click **`Restore Clean Chain`** restores green state!
+[GATE S5]: Ageing filter, 3-tone Tagada copy/WhatsApp, both Bangla insights,
+and live `Simulate Tamper -> Red Torn Block -> Restore Green` all work cleanly!
+STOP!
+
+
+################################################################################
+STAGE 6 — SIMULATED BKASH SCREENER, A4 CMSME BANK PDF, LOGIN/LOGOUT & ENCRYPTED
+          BACKUP, UNIVERSAL LANDING PAGE & OFFLINE SERVICE WORKER (22 MIN)
+################################################################################
+[NESTED SUB-PROMPT S6]
+Execute ONLY Stage 6 (Tabs 3 & 4 + Landing + Auth + Offline PWA):
+1. **Tab 3 — `Simulated bKash/Nagad Proof Screener` (`/api/verify-bkash`):**
+   - Paste SMS OR Upload Screenshot (+ 2 One-Click Demo Presets).
+   - Outputs deterministic sender/TrxID/math flags + Gemini visual flags + ONE
+     of the **3 Honest Verdicts** (always reminding merchant to verify in
+     official bKash/Nagad app!).
+2. **Tab 4 — `CMSME Bank-Ready Vault & A4 PDF`:**
+   - Clean date-range summary strictly separating **`Dual-Verified Hash-Chained`**,
+     **`Self-Logged Cash`**, and **`Pending/Disputed`** totals!
+   - **Anonymize Customer Identities Toggle (ON by default)** + Missing Bank
+     Documents Checklist (`Trade License`, `NID`, `TIN / Bank Statement`).
+   - Instant A4 print layout (`@media print` + `window.print()` — crisp page
+     breaks, zero external dependencies!).
+3. **Platform 4 — `Login, Session & Encrypted Backup` (Mutual Exclusion!):**
+   - Logged-Out State: Dual-Role Tabs (`🏪 দোকানদার` | `👤 কাস্টমার`), Phone +
+     4-Digit Convenience PIN (plus optional high-entropy Vault Passphrase!),
+     wrong-PIN error handling, 1-click Demo Login pills, honest privacy footer.
+   - Logged-In State (Modal/Page): Active user info, AES-256-GCM Vault status,
+     **`Download Encrypted Backup (.json)`**, **`Restore Backup (.json)`**
+     (tests corrupt file error!), and Crimson **`লগআউট করুন (Sign Out)`**
+     locking the in-memory encryption key!
+4. **Platform 1 — `Universal Pre-Login Landing Page` (Desktop + Mobile):**
+   - Shows all core features BEFORE login, `"Built for Bangladeshi Mudir Dokan
+     Commerce"` (ZERO `"Kirana"`!), subtle CSS 3D layered receipt card with
+     serrated paper edge, 3-Step Visual Proof Strip (`Photo/Voice -> Bill ->
+     Confirm`), 4 crisp capability cards, and `Retailer Demo / Consumer Demo`.
+5. **Minimal Offline Service Worker:** Caches app shell & self-hosted fonts so
+   reloading the page with Wi-Fi OFF succeeds cleanly!
+[GATE S6]: All 4 platforms + 4 tabs render cleanly; Wi-Fi OFF reload works;
+wrong PIN fails encrypted vault unlock & right PIN unlocks; CMSME A4 PDF prints
+cleanly. STOP!
+
+
+################################################################################
+STAGE 7 — 12:30 PM HARD CODE FREEZE, PLAYWRIGHT E2E & ANTI-SLOP AUDIT, VERCEL
+          PRODUCTION DEPLOY & 40-SECOND DEMO REHEARSAL (17 MIN | NO NEW CODE!)
+################################################################################
+[NESTED SUB-PROMPT S7]
+STRICT CODE FREEZE AT 12:30 PM — ZERO NEW FEATURES! Bug fixes only!
+1. Run full `npm test` (Vitest math/crypto/tamper/schema tests -> 100% PASS).
+2. Run Playwright E2E smoke test on BOTH **`390x844` (Mobile)** and
+   **`1280x800` (Desktop)**:
+   - Zero console errors, zero uncaught exceptions, zero horizontal scroll at
+     `390px`, every button `>=44px`, zero dead buttons, zero forbidden claims
+     (`Kirana`, `96% (14/14)`, `tamper-proof`, `unhackable`).
+   - Verify 2-user confirm, self-confirm blocked, duplicate submission guarded,
+     tamper detection flashes red, offline reload survives.
+3. Push final verified build to Vercel HTTPS + verify Judge QR code opens on a
+   real phone over 4G mobile hotspot.
+4. Record a clean 45-second backup screen video by 12:50 PM and rehearse the
+   40-second stage script 3 times (`Packet + Voice -> Judge Phone QR Confirm ->
+   Simulate Tamper Red Torn Receipt -> Encrypted Vault Unlock + bKash/PDF`).
+[GATE S7]: 3/3 consecutive clean dry-runs + passing Vitest/Playwright logs +
+live HTTPS URL + backup video ready before 1:00 PM!
+================================================================================
+END OF FILE 1 — MASTER META-PROMPT PIPELINE (100% ZERO CODE — PHASE 1 COMPLIANT)
+================================================================================

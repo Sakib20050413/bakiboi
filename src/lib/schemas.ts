@@ -47,15 +47,25 @@ export const CreateTxRequestSchema = z.object({
   paid_paisa: z.number().int().nonnegative(),
 });
 
-export const ConfirmTxRequestSchema = z.object({
-  tx_id: z.string().uuid(),
-  confirm_token: z.string().min(8),
-  confirmed_by_account_id: z.string().uuid(),
-});
+export const ConfirmTxRequestSchema = z
+  .object({
+    tx_id: z.string().uuid(),
+    confirm_token: z.string().min(8).optional(),
+    demo_consumer_pin: z.string().min(4).optional(),
+    confirmed_by_account_id: z.string().uuid(),
+  })
+  .refine((v) => Boolean(v.confirm_token || v.demo_consumer_pin), {
+    message: "Either confirm_token (from QR) or demo_consumer_pin is required",
+  });
 
-export const DisputeTxRequestSchema = z.object({
-  tx_id: z.string().uuid(),
-  confirm_token: z.string().min(8),
-  dispute_by_account_id: z.string().uuid(),
-  reason: z.string().min(2).max(200),
-});
+export const DisputeTxRequestSchema = z
+  .object({
+    tx_id: z.string().uuid(),
+    confirm_token: z.string().min(8).optional(),
+    demo_consumer_pin: z.string().min(4).optional(),
+    dispute_by_account_id: z.string().uuid(),
+    reason: z.string().min(2).max(200),
+  })
+  .refine((v) => Boolean(v.confirm_token || v.demo_consumer_pin), {
+    message: "Either confirm_token (from QR) or demo_consumer_pin is required",
+  });

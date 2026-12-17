@@ -200,6 +200,7 @@ export default function BakiBoiApp() {
         open={authOpen}
         session={session}
         verifiedBlockCount={verifiedBlockCount}
+        ledgerData={ledgerData}
         onClose={() => setAuthOpen(false)}
         onLogin={(s) => {
           setSession(s);

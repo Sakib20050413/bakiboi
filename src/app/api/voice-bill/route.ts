@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     }
 
     const { apiKey, modelId } = getGeminiConfig();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
 
     const instruction = `You are a Bangladeshi Mudir Dokan billing extractor. Parse the Bangla voice/text order into strict JSON.
 Rules:
@@ -49,7 +49,10 @@ Return ONLY valid JSON:
 
     const resp = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
@@ -61,12 +64,10 @@ Return ONLY valid JSON:
     });
 
     if (!resp.ok) {
-      const txt = await resp.text();
       return NextResponse.json(
         {
           ok: false,
-          error: `Gemini ভয়েস ত্রুটি (${resp.status})`,
-          detail: txt.slice(0, 200),
+          error: `Gemini ভয়েস ত্রুটি (${resp.status}) — টেক্সট লিখে চেষ্টা করুন`,
         },
         { status: 502 }
       );
@@ -81,7 +82,17 @@ Return ONLY valid JSON:
       );
     }
 
-    const parsed = VoiceBillResponseSchema.safeParse(JSON.parse(jsonText));
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(jsonText);
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "ভয়েস থেকে JSON পাওয়া যায়নি — টেক্সট লিখে চেষ্টা করুন" },
+        { status: 422 }
+      );
+    }
+
+    const parsed = VoiceBillResponseSchema.safeParse(parsedJson);
     if (!parsed.success) {
       return NextResponse.json(
         { ok: false, error: "ভয়েস থেকে আইটেম আলাদা করা যায়নি" },

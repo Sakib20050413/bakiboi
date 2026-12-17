@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     }
 
     const { apiKey, modelId } = getGeminiConfig();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
 
     const prompt = `You are scanning a Bangladeshi retail product packet (e.g. chips, soap, biscuits, oil, snacks) to read the printed MRP (Maximum Retail Price in Bangladeshi Taka).
 Return ONLY valid JSON matching:
@@ -32,7 +32,10 @@ Return ONLY valid JSON matching:
 
     const resp = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         contents: [
@@ -57,9 +60,8 @@ Return ONLY valid JSON matching:
     });
 
     if (!resp.ok) {
-      const txt = await resp.text();
       return NextResponse.json(
-        { ok: false, error: `Gemini API ত্রুটি (${resp.status})`, detail: txt.slice(0, 200) },
+        { ok: false, error: `Gemini API ত্রুটি (${resp.status}) — আবার চেষ্টা করুন` },
         { status: 502 }
       );
     }
@@ -73,7 +75,17 @@ Return ONLY valid JSON matching:
       );
     }
 
-    const parsed = MrpScanResponseSchema.safeParse(JSON.parse(jsonText));
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(jsonText);
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "AI উত্তর পড়া যায়নি — ম্যানুয়ালি দাম দিন" },
+        { status: 422 }
+      );
+    }
+
+    const parsed = MrpScanResponseSchema.safeParse(parsedJson);
     if (!parsed.success) {
       return NextResponse.json(
         { ok: false, error: "AI ফরম্যাট অসঙ্গত — ম্যানুয়ালি দাম দিন" },

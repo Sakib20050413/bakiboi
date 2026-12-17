@@ -148,10 +148,10 @@ async function seedInitialDemoBlocksIfEmpty() {
     let seq = 0;
 
     for (const blk of plan.blocks) {
-      seq++;
+      const nextSeq = seq + 1;
       const canonical = canonicalizeItems(blk.items);
       const token = crypto.randomBytes(12).toString("hex");
-      const idem = `seed-${plan.ledger_id}-${seq}`;
+      const idem = `seed-${plan.ledger_id}-${nextSeq}`;
 
       const { data: created, error: createErr } = await supabase.rpc(
         "rpc_create_pending_tx",
@@ -175,7 +175,7 @@ async function seedInitialDemoBlocksIfEmpty() {
       const hmac = signBlockHmac(
         {
           ledger_id: plan.ledger_id,
-          seq_no: seq,
+          seq_no: nextSeq,
           prev_hash: prevHash,
           created_by_account_id: DEMO_ACCOUNTS.RETAILER_ID,
           confirmed_by_account_id: plan.consumer_id,
@@ -199,6 +199,7 @@ async function seedInitialDemoBlocksIfEmpty() {
       });
 
       if (!confErr) {
+        seq = nextSeq;
         prevHash = hmac;
       }
     }
@@ -212,10 +213,20 @@ export async function GET() {
     const supabase = getSupabaseServer();
     const secret = getHmacSecret();
 
+    // Explicit safe column projection: NEVER expose pin_demo or confirm_token to clients!
     const [accountsRes, ledgersRes, txRes] = await Promise.all([
-      supabase.from("accounts").select("*").order("role", { ascending: false }),
-      supabase.from("ledgers").select("*").order("overdue_days", { ascending: false }),
-      supabase.from("transactions").select("*").order("created_at_iso", { ascending: false }),
+      supabase
+        .from("accounts")
+        .select("id, role, display_name, shop_name, phone_masked")
+        .order("role", { ascending: false }),
+      supabase
+        .from("ledgers")
+        .select("id, retailer_id, consumer_id, head_hash, head_seq, confirmed_baki_paisa, settled_count, overdue_days, updated_at")
+        .order("overdue_days", { ascending: false }),
+      supabase
+        .from("transactions")
+        .select("id, ledger_id, idempotency_key, seq_no, created_by_account_id, confirmed_by_account_id, source_mode, items_canonical_json, total_paisa, paid_paisa, baki_paisa, status, dispute_reason, prev_hash, record_hmac, created_at_iso, confirmed_at_iso")
+        .order("created_at_iso", { ascending: false }),
     ]);
 
     if (accountsRes.error) throw accountsRes.error;

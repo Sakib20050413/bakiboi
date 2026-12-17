@@ -71,7 +71,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tx_id: tx.id,
-          confirm_token: tx.confirm_token,
+          demo_consumer_pin: "1234",
           confirmed_by_account_id: activeConsumer.id,
         }),
       });
@@ -102,7 +102,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tx_id: tx.id,
-          confirm_token: tx.confirm_token,
+          demo_consumer_pin: "1234",
           dispute_by_account_id: activeConsumer.id,
           reason,
         }),
@@ -155,7 +155,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
             মোট নিশ্চিত বাকি (Confirmed Due)
           </p>
           <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-bold">
-            {totalSettled}/{totalSettled} Settled
+            {totalSettled} Settled Bills
           </span>
         </div>
 
@@ -177,6 +177,8 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
 
       {feedback && (
         <div
+          role="status"
+          aria-live="polite"
           className={`rounded-xl border p-3.5 text-sm font-semibold bn-text ${
             feedback.type === "ok"
               ? "bg-success-container border-primary text-primary"
@@ -219,7 +221,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
                       <p className="bn-text font-bold text-base text-on-warning-container">
                         নতুন বাকি অপেক্ষমাণ — {shop?.shop_name || "রহিম স্টোর, কুমিল্লা"}
                       </p>
-                      <p className="text-xs text-on-warning-container/80">
+                      <p className="text-xs text-on-warning-container">
                         {formatDateBn(tx.created_at_iso)}
                       </p>
                     </div>

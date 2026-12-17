@@ -11,9 +11,12 @@ export async function GET(
     const { id } = await context.params;
     const supabase = getSupabaseServer();
 
+    // Explicit safe column projection — NEVER leak confirm_token in GET!
     const { data: tx, error: txErr } = await supabase
       .from("transactions")
-      .select("*")
+      .select(
+        "id, ledger_id, idempotency_key, seq_no, created_by_account_id, confirmed_by_account_id, source_mode, items_canonical_json, total_paisa, paid_paisa, baki_paisa, status, dispute_reason, prev_hash, record_hmac, created_at_iso, confirmed_at_iso"
+      )
       .eq("id", id)
       .single();
 
@@ -26,7 +29,7 @@ export async function GET(
 
     const { data: ledger } = await supabase
       .from("ledgers")
-      .select("*")
+      .select("id, retailer_id, consumer_id, head_seq, confirmed_baki_paisa, settled_count, overdue_days")
       .eq("id", tx.ledger_id)
       .single();
 

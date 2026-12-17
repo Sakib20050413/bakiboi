@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     // Layer 2: Gemini multimodal screenshot inspection
     if (body.imageBase64) {
       const { apiKey, modelId } = getGeminiConfig();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
 
       const prompt = `Inspect this Bangladeshi bKash or Nagad payment screenshot for visual anomalies (edited font weight, misaligned numbers, personal mobile number posing as bKash/NAGAD, missing/invalid TrxID).
 Return ONLY valid JSON:
@@ -34,7 +34,10 @@ Return ONLY valid JSON:
 
       const resp = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           contents: [
@@ -67,7 +70,26 @@ Return ONLY valid JSON:
 
       const raw = await resp.json();
       const jsonText = raw?.candidates?.[0]?.content?.parts?.[0]?.text;
-      const ai = JSON.parse(jsonText);
+      if (!jsonText) {
+        return NextResponse.json(
+          { ok: false, error: "ছবি থেকে ফলাফল পাওয়া যায়নি" },
+          { status: 422 }
+        );
+      }
+      let ai: {
+        verdict?: string;
+        trx_id?: string | null;
+        amount_taka?: number | null;
+        findings_bn?: string[];
+      };
+      try {
+        ai = JSON.parse(jsonText);
+      } catch {
+        return NextResponse.json(
+          { ok: false, error: "AI ফলাফল পড়া যায়নি — স্পষ্ট স্ক্রিনশট দিন" },
+          { status: 422 }
+        );
+      }
 
       const verdict: "SUSPICIOUS" | "FORMAT_CONSISTENT" | "UNREADABLE" =
         ai.verdict === "SUSPICIOUS" ||

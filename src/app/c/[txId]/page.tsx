@@ -60,6 +60,10 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
 
   async function handleConfirm() {
     if (!tx || !consumer || submitting) return;
+    if (!token) {
+      setError("QR টোকেন পাওয়া যায়নি — দোকানদারের QR কোড আবার স্ক্যান করুন");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -68,7 +72,7 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tx_id: tx.id,
-          confirm_token: token || tx.confirm_token,
+          confirm_token: token,
           confirmed_by_account_id: consumer.id,
         }),
       });
@@ -87,6 +91,10 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
 
   async function handleDispute(reason: string) {
     if (!tx || !consumer || submitting) return;
+    if (!token) {
+      setError("QR টোকেন পাওয়া যায়নি — দোকানদারের QR কোড আবার স্ক্যান করুন");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -95,7 +103,7 @@ function CustomerQrConfirmInner({ txId }: { txId: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tx_id: tx.id,
-          confirm_token: token || tx.confirm_token,
+          confirm_token: token,
           dispute_by_account_id: consumer.id,
           reason,
         }),

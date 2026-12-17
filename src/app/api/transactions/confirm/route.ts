@@ -9,16 +9,16 @@ export async function POST(req: Request) {
     const parsed = ConfirmTxRequestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: "অবৈধ কনফার্ম অনুরোধ", details: parsed.error.flatten() },
+        { ok: false, error: "অবৈধ কনফার্ম অনুরোধ" },
         { status: 400 }
       );
     }
 
-    const { tx_id, confirm_token, confirmed_by_account_id } = parsed.data;
+    const { tx_id, confirm_token, demo_consumer_pin, confirmed_by_account_id } =
+      parsed.data;
     const supabase = getSupabaseServer();
     const secret = getHmacSecret();
 
-    // Fetch pending tx and current ledger head
     const { data: tx, error: txErr } = await supabase
       .from("transactions")
       .select("*")
@@ -26,14 +26,12 @@ export async function POST(req: Request) {
       .single();
 
     if (txErr || !tx) {
-      return NextResponse.json(
-        { ok: false, error: "বিল পাওয়া যায়নি" },
-        { status: 404 }
-      );
+      return NextResponse.json({ ok: false, error: "বিল পাওয়া যায়নি" }, { status: 404 });
     }
 
     if (tx.status === "DUAL_VERIFIED") {
-      return NextResponse.json({ ok: true, transaction: tx, alreadyConfirmed: true });
+      const { confirm_token: _tok, ...safeTx } = tx;
+      return NextResponse.json({ ok: true, transaction: safeTx, alreadyConfirmed: true });
     }
 
     if (tx.created_by_account_id === confirmed_by_account_id) {
@@ -50,10 +48,43 @@ export async function POST(req: Request) {
       .single();
 
     if (ledgerErr || !ledger) {
+      return NextResponse.json({ ok: false, error: "খাতা পাওয়া যায়নি" }, { status: 404 });
+    }
+
+    if (confirmed_by_account_id !== ledger.consumer_id) {
       return NextResponse.json(
-        { ok: false, error: "খাতা পাওয়া যায়নি" },
-        { status: 404 }
+        { ok: false, error: "শুধুমাত্র নির্দিষ্ট ক্রেতাই এই বিল কনফার্ম করতে পারবেন" },
+        { status: 403 }
       );
+    }
+
+    // Authorize EITHER via secret QR confirm_token OR verified consumer account demo PIN
+    let resolvedToken: string | null = null;
+    if (confirm_token) {
+      if (confirm_token !== tx.confirm_token) {
+        return NextResponse.json(
+          { ok: false, error: "অবৈধ QR টোকেন — আবার QR স্ক্যান করুন" },
+          { status: 403 }
+        );
+      }
+      resolvedToken = confirm_token;
+    } else if (demo_consumer_pin) {
+      const { data: acc } = await supabase
+        .from("accounts")
+        .select("pin_demo")
+        .eq("id", confirmed_by_account_id)
+        .single();
+      if (!acc || acc.pin_demo !== demo_consumer_pin) {
+        return NextResponse.json(
+          { ok: false, error: "ভুল ক্রেতা PIN" },
+          { status: 403 }
+        );
+      }
+      resolvedToken = tx.confirm_token;
+    }
+
+    if (!resolvedToken) {
+      return NextResponse.json({ ok: false, error: "অনুমতি পাওয়া যায়নি" }, { status: 403 });
     }
 
     const confirmedAtIso = new Date().toISOString();
@@ -75,11 +106,10 @@ export async function POST(req: Request) {
       secret
     );
 
-    // Atomic row-locked commit via Postgres RPC
     const { data: sealed, error: rpcErr } = await supabase.rpc("rpc_confirm_tx", {
       p_secret: secret,
       p_tx_id: tx_id,
-      p_confirm_token: confirm_token,
+      p_confirm_token: resolvedToken,
       p_confirmed_by: confirmed_by_account_id,
       p_expected_prev_hash: ledger.head_hash,
       p_record_hmac: recordHmac,
@@ -88,13 +118,11 @@ export async function POST(req: Request) {
 
     if (rpcErr) {
       const status = rpcErr.message.includes("CHAIN_HEAD_MISMATCH") ? 409 : 400;
-      return NextResponse.json(
-        { ok: false, error: rpcErr.message },
-        { status }
-      );
+      return NextResponse.json({ ok: false, error: rpcErr.message }, { status });
     }
 
-    return NextResponse.json({ ok: true, transaction: sealed });
+    const { confirm_token: _tok, ...safeSealed } = sealed;
+    return NextResponse.json({ ok: true, transaction: safeSealed });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Confirmation failed";
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
