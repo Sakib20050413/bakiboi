@@ -19,6 +19,14 @@ export function getHmacSecret(): string {
   return secret;
 }
 
+/** True when Supabase says the payments table/RPC (migration 002) does not exist yet. */
+export function isMissingPaymentsSchema(message: string | undefined): boolean {
+  if (!message) return false;
+  return /rpc_record_payment|relation .*payments.* does not exist|Could not find the (function|table)|schema cache/i.test(
+    message
+  );
+}
+
 export function getGeminiConfig(): { apiKey: string; modelId: string } {
   const apiKey = process.env.GEMINI_API_KEY;
   const modelId = process.env.GEMINI_MODEL_ID || "gemini-2.5-flash";

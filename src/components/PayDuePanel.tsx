@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, Loader2, Printer, Info } from "lucide-react";
 import { formatTaka } from "@/lib/money";
 import { toBnDigits, type PaymentMethod, type PaymentRecord } from "@/lib/credit";
-import { METHOD_LABEL, usePayments } from "@/lib/local-store";
+import { METHOD_LABEL } from "@/lib/local-store";
 
 interface Props {
   ledgerId: string;
@@ -12,6 +12,10 @@ interface Props {
   customerName: string;
   /** current outstanding (verified baki minus recorded payments), integer paisa */
   duePaisa: number;
+  /** records the payment (server when migration 002 is applied, else this device) */
+  onPay: (amountPaisa: number, method: PaymentMethod) => Promise<PaymentRecord>;
+  /** true when payments are stored on the server and sync to every device */
+  serverMode: boolean;
 }
 
 const METHODS: { id: PaymentMethod; color: string }[] = [
@@ -23,8 +27,7 @@ const METHODS: { id: PaymentMethod; color: string }[] = [
 
 type Step = "choose" | "verifying" | "done";
 
-export function PayDuePanel({ ledgerId, shopName, customerName, duePaisa }: Props) {
-  const { addPayment } = usePayments();
+export function PayDuePanel({ shopName, customerName, duePaisa, onPay, serverMode }: Props) {
   const half = Math.round(duePaisa / 200) * 100; // round to whole taka
   // ~6 weekly instalments, rounded up to the nearest ৳50 (min ৳100)
   const weekly = Math.min(duePaisa, Math.max(10_000, Math.ceil(duePaisa / 6 / 5_000) * 5_000));
@@ -44,19 +47,27 @@ export function PayDuePanel({ ledgerId, shopName, customerName, duePaisa }: Prop
   const [step, setStep] = useState<Step>("choose");
   const [receipt, setReceipt] = useState<PaymentRecord | null>(null);
   const [remainingAfter, setRemainingAfter] = useState(0);
+  const [payError, setPayError] = useState<string | null>(null);
 
   const amount = plans.find((p) => p.id === planId)?.amt ?? 0;
 
   function pay() {
     if (amount <= 0 || step !== "choose") return;
     setStep("verifying");
-    // Simulated gateway round-trip + automatic verification
-    window.setTimeout(() => {
-      const rec = addPayment({ ledgerId, amountPaisa: amount, method });
-      setRemainingAfter(Math.max(0, duePaisa - amount));
-      setReceipt(rec);
-      setStep("done");
-    }, 1400);
+    setPayError(null);
+    const due = duePaisa;
+    // Simulated gateway round-trip + automatic verification, then record the payment
+    window.setTimeout(async () => {
+      try {
+        const rec = await onPay(amount, method);
+        setRemainingAfter(Math.max(0, due - rec.amountPaisa));
+        setReceipt(rec);
+        setStep("done");
+      } catch (err) {
+        setPayError(err instanceof Error ? err.message : "জমা লেখা যায়নি");
+        setStep("choose");
+      }
+    }, 1200);
   }
 
   if (duePaisa <= 0 && step !== "done") {
@@ -104,7 +115,9 @@ export function PayDuePanel({ ledgerId, shopName, customerName, duePaisa }: Prop
         </dl>
         <p className="bn-text text-[11px] text-on-surface-variant flex items-start gap-1">
           <Info className="w-3 h-3 mt-0.5 shrink-0" />
-          ডেমো পেমেন্ট: আসল টাকা কাটা হয়নি। জমা এই ডিভাইসে রেকর্ড হয়েছে। আসল bKash/Nagad merchant API যুক্ত করা পরের ধাপ।
+          {serverMode
+            ? "ডেমো গেটওয়ে: আসল টাকা কাটা হয়নি। জমা সার্ভারে HMAC-স্বাক্ষরসহ লেখা হয়েছে, দোকান ও ক্রেতা সব ডিভাইসে দেখবেন।"
+            : "ডেমো পেমেন্ট: আসল টাকা কাটা হয়নি। জমা এই ডিভাইসে রেকর্ড হয়েছে। আসল bKash/Nagad merchant API যুক্ত করা পরের ধাপ।"}
         </p>
         <div className="grid grid-cols-2 gap-2 no-print">
           <button
@@ -204,8 +217,13 @@ export function PayDuePanel({ ledgerId, shopName, customerName, duePaisa }: Prop
           </>
         )}
       </button>
+      {payError && (
+        <p role="alert" className="bn-text text-sm font-semibold text-khata text-center">
+          {payError}
+        </p>
+      )}
       <p className="bn-text text-[11px] text-on-surface-variant text-center">
-        ডেমো গেটওয়ে • আসল টাকা কাটা হবে না
+        ডেমো গেটওয়ে • আসল টাকা কাটা হবে না{serverMode ? " • সব ডিভাইসে সিঙ্ক" : ""}
       </p>
     </section>
   );

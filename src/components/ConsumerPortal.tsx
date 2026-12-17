@@ -22,6 +22,7 @@ import {
 import { DEMO_ACCOUNTS } from "@/lib/demo-data";
 import { useLang } from "@/lib/i18n";
 import { useCustomerProfiles } from "@/lib/use-profiles";
+import { usePaymentSource } from "@/lib/payment-source";
 import { CustomerProfileCard } from "@/components/CustomerProfileCard";
 import { PayDuePanel } from "@/components/PayDuePanel";
 
@@ -61,6 +62,7 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
   const { confirmedBakiPaisa, pendingBakiPaisa } = computeBalanceSummary(myTxs);
   // Customer profile + ভরসা স্কোর per shop (verified bills + demo payments on this device)
   const allProfiles = useCustomerProfiles(data);
+  const { record: recordPayment, serverMode } = usePaymentSource(data);
   const myEntries = allProfiles.filter((e) => e.ledger.consumer_id === activeConsumer?.id);
   const outstandingPaisa = myEntries.reduce((s, e) => s + e.profile.outstandingPaisa, 0);
   const paidSincePaisa = Math.max(0, confirmedBakiPaisa - outstandingPaisa);
@@ -361,6 +363,17 @@ export function ConsumerPortal({ data, onRefresh }: ConsumerPortalProps) {
                   shopName={shop}
                   customerName={activeConsumer?.display_name || ""}
                   duePaisa={e.profile.outstandingPaisa}
+                  serverMode={serverMode}
+                  onPay={async (amountPaisa, method) => {
+                    const rec = await recordPayment({
+                      ledgerId: e.ledger.id,
+                      amountPaisa,
+                      method,
+                      recordedBy: "consumer",
+                    });
+                    void onRefresh();
+                    return rec;
+                  }}
                 />
               </div>
             )}

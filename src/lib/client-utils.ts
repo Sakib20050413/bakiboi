@@ -40,11 +40,26 @@ export interface TransactionRow {
   confirmed_at_iso: string | null;
 }
 
+export interface ServerPaymentRow {
+  id: string;
+  ledger_id: string;
+  amount_paisa: number;
+  method: "bkash" | "nagad" | "rocket" | "bank" | "cash";
+  trx_id: string;
+  recorded_by: "retailer" | "consumer";
+  gateway_status: "DEMO_VERIFIED" | "VERIFIED";
+  record_hmac: string;
+  created_at_iso: string;
+}
+
 export interface LedgerApiPayload {
   ok: boolean;
   accounts: AccountRow[];
   ledgers: LedgerRow[];
   transactions: TransactionRow[];
+  /** null until migration 002 (payments table) is applied */
+  payments?: ServerPaymentRow[] | null;
+  paymentsEnabled?: boolean;
   chainSummary: {
     allValid: boolean;
     totalVerifiedBlocks: number;

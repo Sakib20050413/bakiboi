@@ -6,6 +6,7 @@ import { formatTaka } from "@/lib/money";
 import { BakiBoiMark } from "@/components/BakiBoiLogo";
 import { PayDuePanel } from "@/components/PayDuePanel";
 import { useCustomerProfiles } from "@/lib/use-profiles";
+import { usePaymentSource } from "@/lib/payment-source";
 import type { LedgerApiPayload } from "@/lib/client-utils";
 
 /**
@@ -16,6 +17,8 @@ export default function PayPage({ params }: { params: Promise<{ ledgerId: string
   const { ledgerId } = use(params);
   const [data, setData] = useState<LedgerApiPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -30,9 +33,10 @@ export default function PayPage({ params }: { params: Promise<{ ledgerId: string
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const entries = useCustomerProfiles(data);
+  const { record, serverMode } = usePaymentSource(data);
   const entry = entries.find((e) => e.ledger.id === ledgerId);
   const shopName = entry?.retailer?.shop_name || entry?.retailer?.display_name || "দোকান";
   const customerName = entry?.consumer?.display_name || "ক্রেতা";
@@ -75,6 +79,12 @@ export default function PayPage({ params }: { params: Promise<{ ledgerId: string
             shopName={shopName}
             customerName={customerName}
             duePaisa={entry.profile.outstandingPaisa}
+            serverMode={serverMode}
+            onPay={async (amountPaisa, method) => {
+              const rec = await record({ ledgerId: entry.ledger.id, amountPaisa, method, recordedBy: "consumer" });
+              setReloadKey((k) => k + 1);
+              return rec;
+            }}
           />
         )}
         <p className="bn-text text-center text-xs text-on-surface-variant">

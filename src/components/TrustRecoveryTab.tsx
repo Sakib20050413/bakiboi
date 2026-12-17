@@ -19,12 +19,8 @@ import { formatTaka, takaToPaisa } from "@/lib/money";
 import { BAND_LABEL, OVERDUE_DAYS, toBnDigits } from "@/lib/credit";
 import { CustomerProfileCard } from "@/components/CustomerProfileCard";
 import { useCustomerProfiles, type CustomerEntry } from "@/lib/use-profiles";
-import {
-  useLimits,
-  usePayments,
-  useReminders,
-  type ReminderTone,
-} from "@/lib/local-store";
+import { useLimits, useReminders, type ReminderTone } from "@/lib/local-store";
+import { usePaymentSource } from "@/lib/payment-source";
 import type { LedgerApiPayload } from "@/lib/client-utils";
 
 interface Props {
@@ -62,7 +58,7 @@ export function TrustRecoveryTab({ data, shopName }: Props) {
   const entries = useCustomerProfiles(data);
   const { setLimit } = useLimits();
   const { reminders, setReminder } = useReminders();
-  const { payments, addPayment } = usePayments();
+  const { payments, record: recordPayment, serverMode } = usePaymentSource(data);
 
   const withDue = entries.filter((e) => e.profile.outstandingPaisa > 0);
   const defaultId =
@@ -130,21 +126,32 @@ export function TrustRecoveryTab({ data, shopName }: Props) {
     });
   }
 
-  function recordCash() {
+  async function recordCash() {
     if (!sel) return;
     setCashMsg(null);
+    let paisa: number;
     try {
-      const paisa = takaToPaisa(cashInput);
+      paisa = takaToPaisa(cashInput);
       if (paisa <= 0) throw new Error();
-      if (paisa > sel.profile.outstandingPaisa) {
-        setCashMsg(`বাকির (${formatTaka(sel.profile.outstandingPaisa)}) চেয়ে বেশি জমা নেওয়া যাবে না`);
-        return;
-      }
-      const rec = addPayment({ ledgerId: sel.ledger.id, amountPaisa: paisa, method: "cash" });
-      setCashInput("");
-      setCashMsg(`✅ ${formatTaka(paisa)} হাতে জমা লেখা হলো • রসিদ ${rec.trxId}`);
     } catch {
       setCashMsg("সঠিক টাকার অঙ্ক লিখুন (যেমন 500)");
+      return;
+    }
+    if (paisa > sel.profile.outstandingPaisa) {
+      setCashMsg(`বাকির (${formatTaka(sel.profile.outstandingPaisa)}) চেয়ে বেশি জমা নেওয়া যাবে না`);
+      return;
+    }
+    try {
+      const rec = await recordPayment({
+        ledgerId: sel.ledger.id,
+        amountPaisa: paisa,
+        method: "cash",
+        recordedBy: "retailer",
+      });
+      setCashInput("");
+      setCashMsg(`✅ ${formatTaka(paisa)} হাতে জমা লেখা হলো • রসিদ ${rec.trxId}`);
+    } catch (err) {
+      setCashMsg(err instanceof Error ? err.message : "জমা লেখা যায়নি");
     }
   }
 
@@ -448,7 +455,7 @@ export function TrustRecoveryTab({ data, shopName }: Props) {
                 )}
                 <p className="bn-text text-[11px] text-on-surface-variant flex items-start gap-1">
                   <Info className="w-3 h-3 mt-0.5 shrink-0" />
-                  ডেমো মোড: জমা এই ডিভাইসে রেকর্ড হয় এবং সাথে সাথে খাতা ও স্কোর আপডেট হয়। আসল bKash/Nagad merchant API ও জমার জন্য ডাটাবেস টেবিল পরের ধাপ।
+                  {serverMode ? "জমা সার্ভারে HMAC-স্বাক্ষরসহ লেখা হয়, দোকান ও ক্রেতার সব ডিভাইসে সাথে সাথে খাতা ও স্কোর আপডেট হয়। গেটওয়ে ডেমো: আসল টাকা কাটা হয় না।" : "ডেমো মোড: জমা এই ডিভাইসে রেকর্ড হয় এবং সাথে সাথে খাতা ও স্কোর আপডেট হয়। সব ডিভাইসে সিঙ্কের জন্য Supabase-এ 002_payments.sql চালান।"}
                 </p>
               </section>
             </>

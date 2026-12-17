@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { computeCustomerProfile, type CustomerProfile } from "@/lib/credit";
-import { useLimits, usePayments } from "@/lib/local-store";
+import { useLimits } from "@/lib/local-store";
+import { usePaymentSource } from "@/lib/payment-source";
 import type { AccountRow, LedgerApiPayload, LedgerRow } from "@/lib/client-utils";
 
 export interface CustomerEntry {
@@ -14,7 +15,7 @@ export interface CustomerEntry {
 
 /** One profile per ledger, from live dual-verified data + demo payments/limits on this device. */
 export function useCustomerProfiles(data: LedgerApiPayload | null): CustomerEntry[] {
-  const { payments } = usePayments();
+  const { payments } = usePaymentSource(data);
   const { limits } = useLimits();
   return useMemo(() => {
     if (!data) return [];

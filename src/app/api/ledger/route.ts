@@ -237,6 +237,14 @@ export async function GET() {
     const ledgers = ledgersRes.data ?? [];
     const transactions = txRes.data ?? [];
 
+    // Payments (migration 002). Missing table => demo falls back to on-device payments.
+    const paymentsRes = await supabase
+      .from("payments")
+      .select("id, ledger_id, amount_paisa, method, trx_id, recorded_by, gateway_status, record_hmac, created_at_iso")
+      .order("created_at_iso", { ascending: true });
+    const paymentsEnabled = !paymentsRes.error;
+    const payments = paymentsEnabled ? (paymentsRes.data ?? []) : null;
+
     // Server-side HMAC-SHA256 verification per ledger
     const chainStatusByLedger: Record<
       string,
@@ -267,6 +275,8 @@ export async function GET() {
       accounts,
       ledgers,
       transactions,
+      payments,
+      paymentsEnabled,
       chainSummary: {
         allValid,
         totalVerifiedBlocks,
